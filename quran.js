@@ -1,5 +1,5 @@
 // Quran reader and audio library. Text: quran/quran-uthmani.txt, verbatim from Tanzil and never edited here.
-// Audio streams from cdn.islamic.network; nothing is stored by the app.
+// Audio streams from cdn.islamic.network and cdn.mp3quran.net; nothing is stored by the app.
 {
 const $=i=>document.getElementById(i),ar=n=>Number(n).toLocaleString('ar-u-nu-arab',{useGrouping:false}),CDN='https://cdn.islamic.network/quran/';
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
@@ -55,9 +55,11 @@ addEventListener('keydown',e=>{if(!open()||view!=='page'||/INPUT|SELECT/.test(e.
 
 // --- Player: m 's' plays whole surahs, m 'a' goes verse by verse and follows the page.
 const au=new Audio(),pre=new Audio();pre.preload='auto';let P=null;
-const src=p=>{if(p.m==='s')return`${CDN}audio-surah/128/ar.${st.r}/${p.s}.mp3`;const r=M.ayah.find(x=>x[0]===st.ar);return`${CDN}audio/${r[2]}/ar.${r[0]}/${start[p.s-1]+p.a}.mp3`};
-const who=p=>(p.m==='s'?M.surah.find(x=>x[0]===st.r):M.ayah.find(x=>x[0]===st.ar))[1];
-const step=d=>{if(!P)return null;if(P.m==='s'){const s=P.s+d;return s>=1&&s<=114?{m:'s',s}:null}const k=(d>0?next:prev)(P.s,P.a);return k&&{m:'a',s:k[0],a:k[1]}};
+// A reciter is [id, name] or [id, name, folder, missing surahs].
+const rec=()=>M.surah.find(x=>x[0]===st.r),has=s=>!rec()[3]?.includes(s),near=s=>{while(!has(s))s=s<114?s+1:1;return s};
+const src=p=>{if(p.m==='s'){const b=rec()[2];return b?`${b}${String(p.s).padStart(3,'0')}.mp3`:`${CDN}audio-surah/128/ar.${st.r}/${p.s}.mp3`}const r=M.ayah.find(x=>x[0]===st.ar);return`${CDN}audio/${r[2]}/ar.${r[0]}/${start[p.s-1]+p.a}.mp3`};
+const who=p=>(p.m==='s'?rec():M.ayah.find(x=>x[0]===st.ar))[1];
+const step=d=>{if(!P)return null;if(P.m==='s'){let s=P.s+d;while(s>=1&&s<=114&&!has(s))s+=d;return s>=1&&s<=114?{m:'s',s}:null}const k=(d>0?next:prev)(P.s,P.a);return k&&{m:'a',s:k[0],a:k[1]}};
 const mark=()=>document.querySelectorAll('.aya').forEach(v=>v.classList.toggle('on',P?.m==='a'&&v.dataset.k===P.s+':'+P.a));
 const clock=t=>Number.isFinite(t)?`${ar(Math.floor(t/60))}:${ar(Math.floor(t%60)).padStart(2,'٠')}`:'';
 function play(p){P=p;if(p.m==='s'){st.s=p.s;save();home()}$('pErr').textContent='';$('pWho').hidden=false;au.src=src(p);au.play().catch(()=>{});
@@ -75,10 +77,10 @@ let drag=false;$('pBar').oninput=()=>{drag=true};$('pBar').onchange=e=>{drag=fal
 if('mediaSession'in navigator)for(const[a,f]of[['play',toggle],['pause',toggle],['previoustrack',()=>go(-1)],['nexttrack',()=>go(1)],['stop',stop]])try{navigator.mediaSession.setActionHandler(a,f)}catch{}
 
 // --- Home section
-function home(){if(!M)return;$('qGo').textContent=st.page>1?`كمّل القراءة، صفحة ${ar(st.page)}`:'افتح المصحف';$('qSura').value=st.s;$('qRec').value=st.r}
+function home(){if(!M)return;$('qGo').textContent=st.page>1?`كمّل القراءة، صفحة ${ar(st.page)}`:'افتح المصحف';for(const o of $('qSura').options){const ok=has(+o.value);o.disabled=!ok;o.textContent=`${ar(o.value)}. ${M.suras[o.value-1][0]}${ok?'':' (ما متوفرة لهذا القارئ)'}`}$('qSura').value=st.s;$('qRec').value=st.r}
 meta.then(()=>{const fill=(i,l)=>$(i).append(...l.map(([v,t])=>el('option',{value:v,textContent:t})));
-if(!M.surah.some(x=>x[0]===st.r))st.r=M.surah[0][0];if(!M.ayah.some(x=>x[0]===st.ar))st.ar=M.ayah[0][0];
+if(!M.surah.some(x=>x[0]===st.r))st.r=M.surah[0][0];st.s=near(st.s);if(!M.ayah.some(x=>x[0]===st.ar))st.ar=M.ayah[0][0];
 fill('qRec',M.surah);fill('qSura',M.suras.map((x,i)=>[i+1,`${ar(i+1)}. ${x[0]}`]));fill('qAya',M.ayah);fill('qJuz',M.juz.map((_,i)=>[i+1,'الجزء '+ar(i+1)]));$('qAya').value=st.ar;$('qCount').textContent=`${ar(M.surah.length)} قارئ`;home();
-$('qRec').onchange=e=>{st.r=e.target.value;save();if(P?.m==='s')play({...P})};$('qSura').onchange=e=>{st.s=+e.target.value;save()};
+$('qRec').onchange=e=>{st.r=e.target.value;st.s=near(st.s);save();home();if(P?.m==='s')play({m:'s',s:near(P.s)})};$('qSura').onchange=e=>{st.s=+e.target.value;save()};
 $('qAya').onchange=e=>{st.ar=e.target.value;save();if(P?.m==='a')play({...P})};$('qPlay').onclick=()=>play({m:'s',s:st.s});route()}).catch(()=>{$('qCount').textContent='ما قدرت أحمّل بيانات القرآن. حدّث الصفحة.'});
 }
