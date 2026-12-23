@@ -38,7 +38,6 @@ cd native && npm install && npm run apk
 ## الصوت
 
 - التلاوات تنبث من [AlQuran Cloud](https://alquran.cloud) وما تنحفظ بالتطبيق. حقوقها لأصحابها، والاستخدام شخصي وتعليمي. إذا صار التطبيق تجاري لازم إذن من القراء.
-- أذان الأندرويد (`native/android/app/src/main/res/raw/adhan.mp3`): [تسجيل RJStefanski](https://freesound.org/s/255231/) لأذان الظهر، برخصة [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). التعديلات: قص البداية والنهاية، موازنة الصوت، وتحويله إلى أحادي. ما يُستخدم للفجر.
 
 ## البيانات
 

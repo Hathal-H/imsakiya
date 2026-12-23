@@ -154,8 +154,8 @@ dialog>div{height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(
 <table><thead><tr><th>اليوم</th><th>إمساك</th><th>فجر</th><th>شروق</th><th>ظهر</th><th>عصر</th><th>مغرب</th><th>عشاء</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="set" id="settings"><div class="w">
 <div id="alerts" hidden><h2>التنبيهات</h2><p id="aMsg" role="status" style="margin-top:6px"></p><div class="row" style="margin-top:14px"><button id="aOn"></button><button id="aExact">اسمح بالتوقيت الدقيق</button><button id="aTest">جرّب تنبيه بعد ١٠ ثواني</button></div>
-<div class="chk" id="aList" style="margin:16px 0 12px"></div><button id="aAdhan"></button><p style="margin:8px 0 44px">الأذان للظهر والعصر والمغرب والعشاء. الفجر برنة الجهاز، لأن أذانه بيه "الصلاة خير من النوم" والتسجيل الحالي لأذان الظهر.</p></div><h2>طابقها مع مسجدك</h2><div class="grid" id="set"></div>
-<p>المواقيت محسوبة فلكياً وقد تختلف دقائق عن الجهة الرسمية في بلدك، فراجعها قبل ما تعتمد عليها. وقت الإمساك هنا احتياط قبل أذان الفجر. إعداداتك تنحفظ على هذا الجهاز فقط. بيانات المدن من <a href="https://www.geonames.org" style="color:inherit">GeoNames</a> برخصة CC BY 4.0. نص المصحف من <a href="https://tanzil.net" style="color:inherit">مشروع تنزيل</a>، والتلاوات من <a href="https://alquran.cloud" style="color:inherit">AlQuran Cloud</a> وحقوقها لأصحابها.<span id="adhanBy" hidden> تسجيل الأذان: <a href="https://freesound.org/s/255231/" style="color:inherit">RJStefanski</a> برخصة CC BY 3.0، معدّل الصوت.</span></p>
+<div class="chk" id="aList" style="margin:16px 0 44px"></div></div><h2>طابقها مع مسجدك</h2><div class="grid" id="set"></div>
+<p>المواقيت محسوبة فلكياً وقد تختلف دقائق عن الجهة الرسمية في بلدك، فراجعها قبل ما تعتمد عليها. وقت الإمساك هنا احتياط قبل أذان الفجر. إعداداتك تنحفظ على هذا الجهاز فقط. بيانات المدن من <a href="https://www.geonames.org" style="color:inherit">GeoNames</a> برخصة CC BY 4.0. نص المصحف من <a href="https://tanzil.net" style="color:inherit">مشروع تنزيل</a>، والتلاوات من <a href="https://alquran.cloud" style="color:inherit">AlQuran Cloud</a> وحقوقها لأصحابها.</p>
 <h3 style="margin-top:32px">نسخة احتياطية للمتتبع والختمة</h3><p style="margin:0">سجلك موجود على هذا الجهاز وبهذا المتصفح فقط، وإذا مسحت بيانات المتصفح يروح. نزّل نسخة بين فترة وفترة.</p>
 <div class="row"><button id="bSave">نزّل نسخة</button><button id="bLoad">استرجع نسخة</button><input type="file" id="bFile" accept=".json,application/json" hidden></div><p id="bMsg" role="status" style="margin-top:10px"></p></div></section>
 <dialog id="pick" aria-labelledby="pt"><div><div class="bar"><h2 id="pt" style="font-size:24px">اختار مدينتك</h2><button id="pClose">إغلاق</button></div>
@@ -373,29 +373,28 @@ e=>m(e.code===1?'ما سمحت بالوصول للموقع. اسمح بيه من
 // --- Alerts, in the Android app only. The next 30 days are scheduled again whenever the app opens or a setting changes.
 const NAT=window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins:null,LN=NAT?.LocalNotifications;
 const KINDS=[['suhoor','السحور (٤٥ د قبل الإمساك)'],['imsak','الإمساك'],['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب والإفطار'],['isha','العشاء']];
-let al={on:false,adhan:true};const hasAdhan=k=>al.adhan&&/^(dhuhr|asr|maghrib|isha)$/.test(k);for(const[k]of KINDS)al[k]=true;
+let al={on:false};for(const[k]of KINDS)al[k]=true;
 try{const o=JSON.parse(localStorage.getItem('imsakiya-alerts')||'{}');for(const k in al)if(typeof o[k]==='boolean')al[k]=o[k]}catch{}
 function planAlerts(from){const out=[],d0=dayOf(from);for(let i=0;i<30;i++){const d=d0+i*DAY,T=times(d),r=inR(d);
 KINDS.forEach(([k],x)=>{if(!al[k]||(k==='suhoor'||k==='imsak')&&!r)return;const t=k==='suhoor'?T.imsak-27e5:T[k];if(!(t>from+5e3))return;
 const title=k==='suhoor'?'وقت السحور':k==='imsak'?'حان وقت الإمساك':k==='maghrib'&&r?'حان وقت الإفطار':'حان وقت أذان '+NAMES[k];
-out.push({id:d/DAY*10+x,ch:hasAdhan(k)?'adhan':'prayer',title,body:k==='suhoor'?`الإمساك ${hm(T.imsak,1)}، ${city.n}`:`${hm(t,1)}، ${city.n}`,at:t})})}return out}
+out.push({id:d/DAY*10+x,title,body:k==='suhoor'?`الإمساك ${hm(T.imsak,1)}، ${city.n}`:`${hm(t,1)}، ${city.n}`,at:t})})}return out}
 let chain=Promise.resolve(),at0,exact=false;
 const say=x=>$('aMsg').textContent=x;
 function alertsUI(){$('aOn').textContent=al.on?'أوقف التنبيهات':'شغّل التنبيهات';$('aExact').hidden=!al.on||exact;$('aTest').hidden=$('aList').hidden=!al.on;
-$('aAdhan').setAttribute('aria-pressed',al.adhan);$('aAdhan').textContent='صوت الأذان';$('aAdhan').hidden=!al.on;
 $('aList').innerHTML=KINDS.map(([k,n])=>`<button id="a-${k}" data-k="${k}" aria-pressed="${al[k]}">${n}</button>`).join('')}
 async function syncAlerts(){if(!LN)return;const perm=(await LN.checkPermissions()).display;exact=(await LN.checkExactNotificationSetting()).exact_alarm==='granted';
 const old=(await LN.getPending()).notifications.filter(n=>n.id!==9);if(old.length)await LN.cancel({notifications:old.map(n=>({id:n.id}))});
-if(al.on&&perm==='granted'){await LN.createChannel({id:'prayer',name:'مواقيت الصلاة',importance:4,visibility:1,vibration:true});await LN.createChannel({id:'adhan',name:'الأذان',importance:4,visibility:1,vibration:true,sound:'adhan.mp3'});
-const list=planAlerts(Date.now());if(list.length)await LN.schedule({notifications:list.map(n=>({id:n.id,title:n.title,body:n.body,channelId:n.ch,isExactNotification:exact,schedule:{at:new Date(n.at),allowWhileIdle:true}}))});
+if(al.on&&perm==='granted'){await LN.createChannel({id:'prayer',name:'مواقيت الصلاة',importance:4,visibility:1,vibration:true});await LN.deleteChannel({id:'adhan'}).catch(()=>{});
+const list=planAlerts(Date.now());if(list.length)await LN.schedule({notifications:list.map(n=>({id:n.id,title:n.title,body:n.body,channelId:'prayer',isExactNotification:exact,schedule:{at:new Date(n.at),allowWhileIdle:true}}))});
 say(`التنبيهات شغالة لمدينة ${city.n}، ومجدولة لـ٣٠ يوم قدام. تتجدد كل ما تفتح التطبيق.`+(exact?'':' ممكن تتأخر دقائق إذا ما سمحت بالتوقيت الدقيق.'))}
 else say(al.on?'التنبيهات ممنوعة من إعدادات الجهاز. اسمح بيها للتطبيق وارجع هنا.':'يوصلك تنبيه بوقت كل صلاة، وبرمضان للسحور والإمساك والإفطار.');alertsUI()}
 function alertsSoon(){if(!LN)return;clearTimeout(at0);at0=setTimeout(()=>{if(skew)return;chain=chain.then(syncAlerts).catch(e=>{console.error(e);say('صار خطأ بجدولة التنبيهات. سكّر التطبيق وافتحه مرة ثانية.')})},400)}
 const keepAl=()=>{try{localStorage.setItem('imsakiya-alerts',JSON.stringify(al))}catch{}alertsUI();alertsSoon()};
-if(LN){$('alerts').hidden=$('adhanBy').hidden=false;$('aAdhan').onclick=()=>{al.adhan=!al.adhan;keepAl()};alertsUI();
+if(LN){$('alerts').hidden=false;alertsUI();
 $('aOn').onclick=async()=>{if(!al.on)await LN.requestPermissions().catch(()=>{});al.on=!al.on;keepAl()};
 $('aExact').onclick=()=>LN.changeExactNotificationSetting().then(alertsSoon,alertsSoon);
-$('aTest').onclick=()=>LN.schedule({notifications:[{id:9,title:'تجربة تنبيه',body:'التنبيهات تشتغل على جهازك.',channelId:al.adhan?'adhan':'prayer',isExactNotification:exact,schedule:{at:new Date(Date.now()+1e4),allowWhileIdle:true}}]}).then(()=>say('سكّر الشاشة وانتظر ١٠ ثواني.'),()=>say('ما اشتغلت التجربة. تأكد من السماح بالتنبيهات.'));
+$('aTest').onclick=()=>LN.schedule({notifications:[{id:9,title:'تجربة تنبيه',body:'التنبيهات تشتغل على جهازك.',channelId:'prayer',isExactNotification:exact,schedule:{at:new Date(Date.now()+1e4),allowWhileIdle:true}}]}).then(()=>say('سكّر الشاشة وانتظر ١٠ ثواني.'),()=>say('ما اشتغلت التجربة. تأكد من السماح بالتنبيهات.'));
 $('aList').onclick=e=>{const k=e.target.dataset.k;if(k){al[k]=!al[k];keepAl()}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)alertsSoon()})}
 $('demo').addEventListener('click',()=>{skew=skew?0:R.start-dayOf(Date.now());L=skew?structuredClone(real):real;sel=null;arm=false;render();alertsSoon()});
