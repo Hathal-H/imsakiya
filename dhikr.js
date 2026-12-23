@@ -8,7 +8,7 @@ const today=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-
 let D=null,view='all',loading,C={day:'',n:{}}; // C: taps today, by set then item
 try{const o=JSON.parse(localStorage.getItem('imsakiya-dhikr')||'{}');if(o.day===today()&&o.n&&typeof o.n==='object')C=o}catch{}
 const save=()=>{try{localStorage.setItem('imsakiya-dhikr',JSON.stringify(C))}catch{}};
-const load=()=>loading??=fetch('dhikr.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d}).catch(e=>{loading=null;throw e});
+const load=()=>loading??=fetch('dhikr.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d}).catch(e=>{loading=null;throw e});
 const norm=x=>x.normalize('NFKD').replace(/[\u0300-\u036f\u0610-\u061a\u0640\u064b-\u065f\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
 const open=()=>!$('dhikr').hidden;
 const taps=()=>{if(C.day!==today())C={day:today(),n:{}};return C.n[view]??={}};

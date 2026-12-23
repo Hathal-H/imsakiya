@@ -8,7 +8,7 @@ try{const o=JSON.parse(localStorage.getItem('imsakiya-quran')||'{}');for(const k
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,Math.round(n)||a));
 st.page=clamp(st.page,1,604);st.size=clamp(st.size,20,48);st.s=clamp(st.s,1,114);
 const save=()=>{try{localStorage.setItem('imsakiya-quran',JSON.stringify(st))}catch{}};
-const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r});
+const get=u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(u);return r});
 const meta=get('quran/meta.json').then(r=>r.json()).then(m=>{M=m;let n=0;for(const s of m.suras){start.push(n);n+=s[1]}});
 let textP;const text=()=>textP??=get('quran/quran-uthmani.txt').then(r=>r.text()).then(t=>{T=M.suras.map(()=>[]);for(const l of t.split('\n')){const p=l.trim().split('|');if(p.length===3)T[p[0]-1][p[1]-1]=p[2]}}).catch(e=>{textP=null;throw e});
 const cmp=(a,b)=>a[0]-b[0]||a[1]-b[1];
