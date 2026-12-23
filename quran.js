@@ -21,7 +21,7 @@ const sura=s=>'سورة '+M.suras[s-1][0];
 // --- Reader
 // pg is the page on screen. st.page is where reading stopped: it follows page turns and pages left open for 30 s,
 // so jumping around from the index does not move it.
-let pg=st.page,stay;
+let pg=st.page,stay,sure=0; // sure: the reset button was pressed once
 const keep=()=>{clearTimeout(stay);st.page=pg;save();home()},linger=()=>{clearTimeout(stay);stay=setTimeout(()=>open()&&view==='page'&&keep(),30000)};
 let view='page',goal=0; // goal: surah to scroll to after drawing
 const open=()=>!$('mushaf').hidden;
@@ -45,7 +45,9 @@ return el('li',{},el('button',{onclick:()=>{goal=n;turn(p,1)}},`${ar(n)}. ${x[0]
 function route(){const on=location.hash==='#mushaf';if(on===open())return;$('mushaf').hidden=!on;document.documentElement.classList.toggle('reading',on);if(on){draw();$('qTitle').focus({preventScroll:true})}}
 addEventListener('hashchange',route);
 const show=v=>{view=v;if(open())draw();else location.hash='mushaf'};
-const from=p=>{pg=p;linger();show('page')};$('qGo').onclick=()=>from(1);$('qCont').onclick=()=>from(st.page);$('qIdx').onclick=()=>show('index');$('qSwap').onclick=()=>{view=view==='index'?'page':'index';draw()};
+const from=p=>{pg=p;linger();show('page')};$('qGo').onclick=()=>from(1);$('qCont').onclick=()=>from(st.page);
+$('qZero').onclick=()=>{clearTimeout(sure);if(sure){sure=0;st.page=pg=1;save();home();$('qGo').focus()}else{sure=setTimeout(()=>{sure=0;home()},5000);home()}};
+$('qIdx').onclick=()=>show('index');$('qSwap').onclick=()=>{view=view==='index'?'page':'index';draw()};
 $('qClose').onclick=()=>{clearTimeout(stay);location.hash='quran'};
 $('qPrev').onclick=()=>turn(pg-1);$('qNext').onclick=()=>turn(pg+1);$('qNo').onchange=e=>turn(e.target.valueAsNumber,1);
 $('qDone').onclick=()=>{window.imsakiya.reach(pg);pg<604?turn(pg+1):draw()};
@@ -94,7 +96,7 @@ let drag=false;$('pBar').oninput=()=>{drag=true};$('pBar').onchange=e=>{drag=fal
 if('mediaSession'in navigator)for(const[a,f]of[['play',toggle],['pause',toggle],['previoustrack',()=>go(-1)],['nexttrack',()=>go(1)],['stop',stop]])try{navigator.mediaSession.setActionHandler(a,f)}catch{}
 
 // --- Home section
-function home(){if(!M)return;$('qCont').hidden=st.page<2;$('qCont').textContent=`كمّل من صفحة ${ar(st.page)}`;for(const o of $('qSura').options){const ok=has(+o.value);o.disabled=!ok;o.textContent=`${ar(o.value)}. ${M.suras[o.value-1][0]}${ok?'':' (ما متوفرة لهذا القارئ)'}`}$('qSura').value=st.s;$('qRec').value=st.r}
+function home(){if(!M)return;$('qCont').hidden=$('qZero').hidden=st.page<2;$('qZero').textContent=sure?'أكيد؟ اضغط مرة ثانية':'صفّر القراءة';$('qCont').textContent=`كمّل من صفحة ${ar(st.page)}`;for(const o of $('qSura').options){const ok=has(+o.value);o.disabled=!ok;o.textContent=`${ar(o.value)}. ${M.suras[o.value-1][0]}${ok?'':' (ما متوفرة لهذا القارئ)'}`}$('qSura').value=st.s;$('qRec').value=st.r}
 meta.then(()=>{const fill=(i,l)=>$(i).append(...l.map(([v,t])=>el('option',{value:v,textContent:t})));
 if(!M.surah.some(x=>x[0]===st.r))st.r=M.surah[0][0];st.s=near(st.s);if(!M.ayah.some(x=>x[0]===st.ar))st.ar=M.ayah[0][0];
 // The Warsh reciter gets a group of his own at the top of both lists.
