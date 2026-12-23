@@ -21,6 +21,8 @@ python3 -m http.server 8000
 - `quran.js`: قارئ المصحف والمكتبة الصوتية.
 - `quran/quran-uthmani.txt`: نص المصحف من [مشروع تنزيل](https://tanzil.net) (Uthmani 1.1)، حرفياً بدون أي تعديل وبإشعار حقوقه. ممنوع تعديله.
 - `quran/meta.json`: السور والصفحات والأجزاء وأسماء القراء، ينبني بـ`native/build-quran.py`.
+- `quran/harraz.json`: بداية كل آية بتسجيلات هشام الهراز (ورش)، من [MP3Quran](https://mp3quran.net) ومحوّلة لترقيم حفص بمكتبة [quran-meta](https://github.com/quran-center/quran-meta). ينبني بـ`native/build-timings.mjs`.
+- `dhikr.js` و`dhikr.json`: الأذكار والأدعية من كتابي حصن المسلم ومجموع الأذكار للشيخ سعيد بن علي بن وهف القحطاني، عن [HisnElMuslim](https://github.com/asellam/HisnElMuslim) (© 2021 Abdellah SELLAM) و[duaa-of-magmu-azkar-book](https://github.com/AhmedElTabarani/duaa-of-magmu-azkar-book) (© 2026 أحمد الطبراني)، رخصة MIT (`dhikr.LICENSE.txt`). ينبني بـ`native/build-dhikr.py`.
 - `fonts/`: خطوط Readex Pro وReem Kufi وAmiri Quran برخصة SIL OFL 1.1.
 - `native/`: تطبيق الأندرويد (Capacitor) مع التنبيهات.
 - `adhan.umd.min.js`: مكتبة [adhan](https://github.com/batoulapps/adhan-js) 4.4.6 لحساب المواقيت، رخصة MIT (`adhan.LICENSE.txt`).

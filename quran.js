@@ -57,22 +57,35 @@ addEventListener('keydown',e=>{if(!open()||view!=='page'||/INPUT|SELECT/.test(e.
 const au=new Audio(),pre=new Audio();pre.preload='auto';let P=null;
 // A reciter is [id, name] or [id, name, folder, missing surahs].
 const rec=()=>M.surah.find(x=>x[0]===st.r),has=s=>!rec()[3]?.includes(s),near=s=>{while(!has(s))s=s<114?s+1:1;return s};
-const src=p=>{if(p.m==='s'){const b=rec()[2];return b?`${b}${String(p.s).padStart(3,'0')}.mp3`:`${CDN}audio-surah/128/ar.${st.r}/${p.s}.mp3`}const r=M.ayah.find(x=>x[0]===st.ar);return`${CDN}audio/${r[2]}/ar.${r[0]}/${start[p.s-1]+p.a}.mp3`};
-const who=p=>(p.m==='s'?rec():M.ayah.find(x=>x[0]===st.ar))[1];
-const step=d=>{if(!P)return null;if(P.m==='s'){let s=P.s+d;while(s>=1&&s<=114&&!has(s))s+=d;return s>=1&&s<=114?{m:'s',s}:null}const k=(d>0?next:prev)(P.s,P.a);return k&&{m:'a',s:k[0],a:k[1]}};
-const mark=()=>document.querySelectorAll('.aya').forEach(v=>v.classList.toggle('on',P?.m==='a'&&v.dataset.k===P.s+':'+P.a));
+// A verse reciter is [id, name, bitrate], or timed: [id, name, 0, folder, timings file, missing surahs].
+// Timed means whole-surah files plus the start of each verse; TM[surah-1] is [first verse, start in ms, ...].
+let TM=null,cur='';const vr=()=>M.ayah.find(x=>x[0]===st.ar),timed=()=>P?.m==='a'&&!vr()[2];
+const slot=(s,f)=>{const t=TM[s-1];let i=0;while(i+2<t.length&&f(t[i+2],t[i+3]))i+=2;return i}; // last entry that still matches
+const range=()=>{const t=timed()&&TM?.[P.s-1];if(!t)return[P.a,P.a];const i=slot(P.s,v=>v<=P.a);return[t[i],(t[i+2]??M.suras[P.s-1][1]+1)-1]};
+const src=p=>{if(p.m==='s'){const b=rec()[2];return b?`${b}${String(p.s).padStart(3,'0')}.mp3`:`${CDN}audio-surah/128/ar.${st.r}/${p.s}.mp3`}const r=vr();if(!r[2])return`${r[3]}${String(p.s).padStart(3,'0')}.mp3`;return`${CDN}audio/${r[2]}/ar.${r[0]}/${start[p.s-1]+p.a}.mp3`};
+const who=p=>(p.m==='s'?rec():vr())[1];
+const step=d=>{if(!P)return null;if(P.m==='s'){let s=P.s+d;while(s>=1&&s<=114&&!has(s))s+=d;return s>=1&&s<=114?{m:'s',s}:null}const[a,b]=range(),k=d>0?next(P.s,b):prev(P.s,a);return k&&{m:'a',s:k[0],a:k[1]}};
+const mark=()=>{const on=P?.m==='a'&&{s:P.s,r:range()};document.querySelectorAll('.aya').forEach(v=>v.classList.toggle('on',!!on&&on.s===+v.dataset.k.split(':')[0]&&+v.dataset.k.split(':')[1]>=on.r[0]&&+v.dataset.k.split(':')[1]<=on.r[1]))};
 const clock=t=>Number.isFinite(t)?`${ar(Math.floor(t/60))}:${ar(Math.floor(t%60)).padStart(2,'٠')}`:'';
-function play(p){P=p;if(p.m==='s'){st.s=p.s;save();home()}$('pErr').textContent='';$('pWho').hidden=false;au.src=src(p);au.play().catch(()=>{});
-$('player').hidden=false;document.documentElement.classList.add('playing');$('pName').textContent=sura(p.s)+(p.m==='a'?`، الآية ${ar(p.a)}`:'');$('pWho').textContent=who(p);$('pTime').textContent='';$('pSeek').style.visibility=p.m==='a'?'hidden':'';
+function play(p){P=p;if(p.m==='s'){st.s=p.s;save();home()}$('pErr').textContent='';$('pWho').hidden=false;
+if(timed())seek(p);else{cur='';au.src=src(p);au.play().catch(()=>{})}
+$('player').hidden=false;document.documentElement.classList.add('playing');$('pWho').textContent=who(p);$('pTime').textContent='';$('pSeek').style.visibility=p.m==='a'?'hidden':'';
+if(p.m==='a'&&!timed()){const n=step(1);if(n)pre.src=src(n)}label()}
+// What the player and the page show for the current verse or surah.
+function label(){const p=P,[a,b]=p.m==='a'?range():[];$('pName').textContent=sura(p.s)+(p.m==='a'?a===b?`، الآية ${ar(a)}`:`، الآيات ${ar(a)} إلى ${ar(b)}`:'');
 $('pPrev').disabled=!step(-1);$('pNext').disabled=!step(1);
-if(p.m==='a'){const n=step(1);if(n)pre.src=src(n);const g=pageOf(p.s,p.a);if(open()&&view==='page'&&g!==st.page)turn(g);else mark();document.querySelector('.aya.on')?.scrollIntoView({block:'nearest'})}
+if(p.m==='a'){const g=pageOf(p.s,p.a);if(open()&&view==='page'&&g!==st.page)turn(g);else mark();document.querySelector('.aya.on')?.scrollIntoView({block:'nearest'})}
 if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:$('pName').textContent,artist:who(p),artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}
-const stop=()=>{au.pause();au.removeAttribute('src');au.load();P=null;$('player').hidden=true;document.documentElement.classList.remove('playing');mark()};
+const fail=t=>{$('pWho').hidden=true;$('pErr').textContent=t};
+async function seek(p){const r=vr();if(r[5]?.includes(p.s)){au.pause();return fail(`${sura(p.s)} ما متوفرة بصوت هذا القارئ.`)}
+if(!TM){au.pause();try{TM=await get(r[4]).then(x=>x.json())}catch{if(P===p)fail('ما قدرت أحمّل توقيت الآيات. تأكد من الإنترنت.');return}if(P!==p||!timed())return;label()}
+const u=src(p),t=TM[p.s-1];if(cur!==u||au.error){cur=u;au.src=u}au.currentTime=t[slot(p.s,v=>v<=p.a)+1]/1000;au.play().catch(()=>{})}
+const stop=()=>{cur='';au.pause();au.removeAttribute('src');au.load();P=null;$('player').hidden=true;document.documentElement.classList.remove('playing');mark()};
 const toggle=()=>{if(!P)return;if(au.error)return play(P);au.paused?au.play().catch(()=>{}):au.pause()},go=d=>{const n=step(d);if(n)play(n)};
 $('pPlay').onclick=toggle;$('pPrev').onclick=()=>go(-1);$('pNext').onclick=()=>go(1);$('pStop').onclick=stop;
-au.onended=()=>step(1)?go(1):stop();au.onplay=au.onpause=()=>{$('pPlay').textContent=au.paused?'شغّل':'وقّف'};
-au.onerror=()=>{if(P){$('pWho').hidden=true;$('pErr').textContent='ما اشتغل الصوت. تأكد من الإنترنت.'}};
-au.ontimeupdate=()=>{if(P?.m!=='s')return;$('pTime').textContent=clock(au.currentTime)+(au.duration?' / '+clock(au.duration):'');if(document.activeElement!==$('pBar')||!drag)$('pBar').value=au.duration?au.currentTime/au.duration*1000:0};
+au.onended=()=>{if(timed()){let s=P.s+1;while(vr()[5]?.includes(s))s++;return s<=114?play({m:'a',s,a:1}):stop()}step(1)?go(1):stop()};au.onplay=au.onpause=()=>{$('pPlay').textContent=au.paused?'شغّل':'وقّف'};
+au.onerror=()=>{if(P)fail('ما اشتغل الصوت. تأكد من الإنترنت.')};
+au.ontimeupdate=()=>{if(timed()&&TM?.[P.s-1]&&cur&&!au.seeking&&!au.paused){const v=TM[P.s-1][slot(P.s,(_,t)=>t<=au.currentTime*1000+60)];if(v!==range()[0]){P.a=v;label()}}if(P?.m!=='s')return;$('pTime').textContent=clock(au.currentTime)+(au.duration?' / '+clock(au.duration):'');if(document.activeElement!==$('pBar')||!drag)$('pBar').value=au.duration?au.currentTime/au.duration*1000:0};
 let drag=false;$('pBar').oninput=()=>{drag=true};$('pBar').onchange=e=>{drag=false;if(au.duration)au.currentTime=e.target.value/1000*au.duration};
 if('mediaSession'in navigator)for(const[a,f]of[['play',toggle],['pause',toggle],['previoustrack',()=>go(-1)],['nexttrack',()=>go(1)],['stop',stop]])try{navigator.mediaSession.setActionHandler(a,f)}catch{}
 

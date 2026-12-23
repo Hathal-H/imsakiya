@@ -55,7 +55,7 @@ table{font-size:13px}th,td{padding:9px 1px}thead th{font-size:13px;font-weight:4
 html{scroll-behavior:smooth;scroll-padding-top:var(--sat)}body{padding-bottom:calc(58px + var(--sab))}
 body::before{content:"";position:fixed;inset:0 0 auto;height:var(--sat);background:var(--ground);z-index:6}
 nav{padding-bottom:var(--sab);position:fixed;inset:auto 0 0;z-index:5;background:var(--ground);display:flex;justify-content:center;border-top:1px solid #ffffff26}
-nav a{color:#fff;text-decoration:none;flex:0 1 150px;min-height:57px;display:grid;place-items:center;font-size:15px}nav a:hover{background:#ffffff1a}
+nav a{color:#fff;text-decoration:none;flex:1 1 auto;max-width:150px;padding:0 3px;min-height:57px;display:grid;place-items:center;font-size:clamp(13px,3.9vw,15px)}nav a:hover{background:#ffffff1a}
 .two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px 48px;margin-top:22px}
 .day{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:14px}.day b{text-align:center;font-size:18px}.day button{flex:none}
 button:disabled{opacity:.4;cursor:default}
@@ -85,9 +85,15 @@ dialog>div{height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(
 #q{font:inherit;font-size:16px;min-height:48px;width:100%;border:1px solid var(--line);border-radius:10px;padding:6px 14px;background:var(--bg);color:var(--ink)}
 #hits{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1}#hits button{width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 4px;overflow-wrap:anywhere}#hits small{color:var(--soft);display:block;font-size:14px}
 .set .chk button{background:var(--bg)}
-#quran{padding-bottom:36px}.go2{background:#1b6f73;border-color:#1b6f73;color:#fff;font-weight:600}
+.chk .go2{background:#1b6f73}#quran{padding-bottom:36px}.go2{background:#1b6f73;border-color:#1b6f73;color:#fff;font-weight:600}
 #mushaf{position:fixed;inset:0 0 calc(58px + var(--sab));z-index:4;background:var(--bg);display:flex;flex-direction:column;padding-top:var(--sat)}
-.reading body{overflow:hidden}.playing #mushaf{bottom:calc(58px + var(--sab) + 104px)}.playing body{padding-bottom:calc(162px + var(--sab))}
+.reading body,.praying body{overflow:hidden}
+#dhikr{position:fixed;inset:0 0 calc(58px + var(--sab));z-index:4;background:var(--bg);display:flex;flex-direction:column;padding-top:var(--sat)}.playing #dhikr{bottom:calc(58px + var(--sab) + 104px)}
+#dhikr>.bar{padding:10px 16px;border-bottom:1px solid var(--line)}#dTitle{font:600 17px "Readex Pro",Tahoma,sans-serif;margin:0;flex:1;outline:0}
+#dhikr>.in{flex:1;overflow-y:auto;padding:14px max(16px,calc(50vw - 380px)) 28px;overscroll-behavior:contain}#dhikr ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}#dhikr ul.grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:12px}
+#dhikr .grid button{width:100%;height:100%;text-align:start;background:var(--tint);border:0;line-height:1.7}#dhikr small{display:block;color:var(--soft);font-size:14px;overflow-wrap:anywhere}
+#dhikr ul:not(.grid) li{border:1px solid var(--line);border-radius:14px;padding:14px 16px}#dhikr li.done{background:var(--tint)}#dhikr .dt{font-size:20px;line-height:2.05;margin:0 0 8px;color:inherit;max-width:none;white-space:pre-line;overflow-wrap:anywhere}#dhikr h3{margin:22px 0 10px;line-height:1.8}#dhikr .row{margin-top:12px}
+#dFind{font:inherit;font-size:16px;min-height:44px;width:100%;border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--bg);color:var(--ink)}#dDone:empty{display:none}#dDone{margin:0;padding:10px 16px;background:#54c6bd;color:#06262b;font-weight:600;max-width:none}.playing #mushaf{bottom:calc(58px + var(--sab) + 104px)}.playing body{padding-bottom:calc(162px + var(--sab))}
 #mushaf .bar{padding:10px 16px;border-bottom:1px solid var(--line)}#qTitle{font:600 17px "Readex Pro",Tahoma,sans-serif;margin:0;flex:1;outline:0}
 #qPage{flex:1;overflow-y:auto;padding:8px max(16px,calc(50vw - 380px)) 28px;font-family:"Amiri Quran","Traditional Arabic",serif;line-height:2.25;overscroll-behavior:contain}
 #qPage p{max-width:none;margin:0;color:inherit;text-align:justify}#qPage h3{font:700 24px/1.5 "Reem Kufi",Tahoma,sans-serif;text-align:center;background:var(--tint);border-radius:12px;padding:8px;margin:16px 0 8px}#qPage .bas{text-align:center}
@@ -105,11 +111,13 @@ dialog>div{height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.juz{grid-template-columns:repeat(15,minmax(0,1fr))}.juz i{height:30px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
+<div id="dhikr" role="dialog" aria-labelledby="dTitle" hidden><div class="bar"><h2 id="dTitle" tabindex="-1"></h2><button id="dBack">كل الأبواب</button><button id="dClose">إغلاق</button></div><p id="dDone" role="status"></p>
+<div class="in"><div id="dSearch"><input id="dFind" type="search" placeholder="دوّر على باب أو كلمة" aria-label="بحث بالأذكار"></div><div id="dBody"></div></div></div>
 <div id="mushaf" role="dialog" aria-labelledby="qTitle" hidden><div class="bar"><h2 id="qTitle" tabindex="-1"></h2><button id="qSwap">الفهرس</button><button id="qClose">إغلاق</button></div>
 <div id="qPage"></div><div id="qIndex" hidden><div class="bar" style="padding:0;border:0;flex-wrap:wrap"><input id="qFind" type="search" placeholder="اسم السورة أو رقمها" aria-label="بحث عن سورة"><select id="qJuz" aria-label="اذهب إلى جزء"><option value="">اختار الجزء</option></select></div><ul id="qList"></ul></div>
 <div id="qFoot"><button id="qPrev">السابقة</button><input id="qNo" type="number" inputmode="numeric" min="1" max="604" aria-label="رقم الصفحة"><button id="qNext">التالية</button><button id="qDone" class="go2"></button><button id="qSmall" aria-label="صغّر الخط">أ−</button><button id="qBig" aria-label="كبّر الخط">أ+</button><select id="qAya" aria-label="قارئ الآيات"></select></div></div>
 <div id="player" role="region" aria-label="مشغّل القرآن" hidden><div class="bar"><div class="t"><b id="pName"></b><span id="pWho"></span><span id="pErr" role="status"></span></div><span id="pTime"></span><button id="pStop" aria-label="إغلاق المشغّل">×</button></div><div class="bar"><button id="pPrev">السابق</button><button id="pPlay">وقّف</button><button id="pNext">التالي</button><div id="pSeek"><input id="pBar" type="range" min="0" max="1000" value="0" aria-label="موضع التلاوة"></div></div></div>
-<nav aria-label="الأقسام"><a href="#sky">المواقيت</a><a href="#track">المتتبع</a><a href="#quran">القرآن</a><a href="#month">الجدول</a><a href="#settings">الإعدادات</a></nav>
+<nav aria-label="الأقسام"><a href="#sky">المواقيت</a><a href="#track">المتتبع</a><a href="#quran">القرآن</a><a href="#adhkar">الأذكار</a><a href="#month">الجدول</a><a href="#settings">الإعدادات</a></nav>
 <header id="sky"><div class="w">
 <div class="top"><h1>إمساكية رمضان</h1><button id="city" aria-haspopup="dialog"></button></div>
 <div class="count"><p id="label"></p><div id="clock" role="timer">--:--:--</div>
@@ -150,12 +158,13 @@ dialog>div{height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(
 <label for="kTimes">عدد الختمات<select id="kTimes"><option value="1">ختمة واحدة</option><option value="2">ختمتين</option><option value="3">٣ ختمات</option></select></label><button id="kStart" class="go">ابدأ الختمة</button></div><p id="kPre" role="status"></p>
 <div id="kOn"><div class="juz" id="juz" role="img"></div><p id="kj"></p>
 <div class="row"><button id="kWird" class="go"></button><button id="kOne">زيد صفحة</button><label for="kPage">وصلت لصفحة<input id="kPage" type="number" inputmode="numeric" min="0" max="604"></label><button id="kReset"></button></div></div></div></section>
+<section class="m" id="adhkar"><div class="w"><h2>الأذكار والأدعية</h2><p>حصن المسلم كامل مع المصادر، وأدعية من القرآن والسنة. تشتغل بدون إنترنت.</p><div class="chk" id="dSets"></div></div></section>
 <section class="m" id="month"><div class="w"><h2 id="mt"></h2><p id="mp"></p>
 <table><thead><tr><th>اليوم</th><th>إمساك</th><th>فجر</th><th>شروق</th><th>ظهر</th><th>عصر</th><th>مغرب</th><th>عشاء</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="set" id="settings"><div class="w">
 <div id="alerts" hidden><h2>التنبيهات</h2><p id="aMsg" role="status" style="margin-top:6px"></p><div class="row" style="margin-top:14px"><button id="aOn"></button><button id="aExact">اسمح بالتوقيت الدقيق</button><button id="aTest">جرّب تنبيه بعد ١٠ ثواني</button></div>
 <div class="chk" id="aList" style="margin:16px 0 44px"></div></div><h2>طابقها مع مسجدك</h2><div class="grid" id="set"></div>
-<p>المواقيت محسوبة فلكياً وقد تختلف دقائق عن الجهة الرسمية في بلدك، فراجعها قبل ما تعتمد عليها. وقت الإمساك هنا احتياط قبل أذان الفجر. إعداداتك تنحفظ على هذا الجهاز فقط. بيانات المدن من <a href="https://www.geonames.org" style="color:inherit">GeoNames</a> برخصة CC BY 4.0. نص المصحف من <a href="https://tanzil.net" style="color:inherit">مشروع تنزيل</a>، والتلاوات من <a href="https://alquran.cloud" style="color:inherit">AlQuran Cloud</a> و<a href="https://mp3quran.net" style="color:inherit">MP3Quran</a> وحقوقها لأصحابها.</p>
+<p>المواقيت محسوبة فلكياً وقد تختلف دقائق عن الجهة الرسمية في بلدك، فراجعها قبل ما تعتمد عليها. وقت الإمساك هنا احتياط قبل أذان الفجر. إعداداتك تنحفظ على هذا الجهاز فقط. بيانات المدن من <a href="https://www.geonames.org" style="color:inherit">GeoNames</a> برخصة CC BY 4.0. نص المصحف من <a href="https://tanzil.net" style="color:inherit">مشروع تنزيل</a>، والتلاوات من <a href="https://alquran.cloud" style="color:inherit">AlQuran Cloud</a> و<a href="https://mp3quran.net" style="color:inherit">MP3Quran</a> وحقوقها لأصحابها. الأذكار من كتاب حصن المسلم، والأدعية من مجموع الأذكار، للشيخ سعيد بن علي بن وهف القحطاني.</p>
 <h3 style="margin-top:32px">نسخة احتياطية للمتتبع والختمة</h3><p style="margin:0">سجلك موجود على هذا الجهاز وبهذا المتصفح فقط، وإذا مسحت بيانات المتصفح يروح. نزّل نسخة بين فترة وفترة.</p>
 <div class="row"><button id="bSave">نزّل نسخة</button><button id="bLoad">استرجع نسخة</button><input type="file" id="bFile" accept=".json,application/json" hidden></div><p id="bMsg" role="status" style="margin-top:10px"></p></div></section>
 <dialog id="pick" aria-labelledby="pt"><div><div class="bar"><h2 id="pt" style="font-size:24px">اختار مدينتك</h2><button id="pClose">إغلاق</button></div>
@@ -294,7 +303,7 @@ $('kPre').textContent=`وردك حوالي ${pages(w)} باليوم${w>=20?`، �
 for(const i of['kMode','kTimes','kDays','kDate'])$(i).addEventListener('input',preview);
 const goPage=n=>{const k=L.khatma;arm=false;k.done=int(n,0,604*k.times);if(k.done<k.base)k.base=k.done;save();track()};
 // The reader reports finished pages here.
-window.imsakiya={khatma(){const k=L.khatma;return k&&k.done<604*k.times?{page:k.done%604}:null},reach(p){const k=L.khatma;if(k)goPage(Math.min(k.times-1,Math.floor(k.done/604))*604+p)}};
+window.imsakiya={mark(k){const d=dayOf(now());if(!rec(d)[k])put(d,k,1)},khatma(){const k=L.khatma;return k&&k.done<604*k.times?{page:k.done%604}:null},reach(p){const k=L.khatma;if(k)goPage(Math.min(k.times-1,Math.floor(k.done/604))*604+p)}};
 $('prev').onclick=()=>{sel-=DAY;track()};$('nxt').onclick=()=>{sel+=DAY;track()};
 $('yesFast').onclick=()=>put(sel,'fast',rec(sel).fast==='y'?'':'y');$('noFast').onclick=()=>put(sel,'fast',rec(sel).fast==='n'?'':'n');
 $('chk').onclick=e=>{const i=e.target.dataset.i;if(i)put(sel,i,rec(sel)[i]?0:1)};
@@ -400,4 +409,4 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)alertsSoon
 $('demo').addEventListener('click',()=>{skew=skew?0:R.start-dayOf(Date.now());L=skew?structuredClone(real):real;sel=null;arm=false;render();alertsSoon()});
 render();setInterval(tick,1000);alertsSoon();
 if(!NAT&&'serviceWorker'in navigator&&self===top)navigator.serviceWorker.register('sw.js').catch(()=>{});
-}</script><script src="quran.js"></script></body></html>
+}</script><script src="quran.js"></script><script src="dhikr.js"></script></body></html>
