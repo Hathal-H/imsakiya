@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.hathal_h.imsakiya",
+  "appName": "إمساكية رمضان",
+  "webDir": "www",
+  "backgroundColor": "#08252b",
+  "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_moon", "iconColor": "#1b8c8c" } }
+}
