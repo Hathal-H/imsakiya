@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إمساكية رمضان</title>
+<meta name="claude:search" content="إمساكية رمضان: Ramadan prayer timetable app in Arabic. Pick a city and calculation method to see today's prayer times, a live countdown to iftar or imsak, and the full 30-day Ramadan table. An illustrated sky with a turquoise dome and palms shows the sun or moon moving through the day. Also known as imsakiyah, prayer times or fasting calendar.">
+<meta name="theme-color" content="#0b2b33">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600&family=Reem+Kufi:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a2126);--ink:light-dark(#0c2f35,#e9f4f2);--soft:light-dark(#4a666a,#a3bfc0);--line:light-dark(#d5e4e3,#214047);--tint:light-dark(#dff3f0,#10343a);--hot:light-dark(#b83a1c,#ff9c78);--ground:#08252b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",Tahoma,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Reem Kufi","Readex Pro",Tahoma,sans-serif;line-height:1.2;margin:0}
+h2{font-size:32px}p{margin:0}
+.w{max-width:1120px;margin:auto;padding-inline:max(5vw,16px)}
+header{--a:#0b2b33;--b:#1c5a5e;background:linear-gradient(var(--a) 45%,var(--b) 92%);color:#fff;overflow:hidden;position:relative}
+header[data-sky=dawn]{--a:#17404d;--b:#d98a6a}header[data-sky=day]{--a:#0d5368;--b:#7cc0c4}header[data-sky=dusk]{--a:#5a2037;--b:#f0885a}
+.top{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding-top:18px}
+h1{font-size:28px}
+select,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;padding:6px 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);max-width:100%}
+button{cursor:pointer}:focus-visible{outline:3px solid #ff9c78;outline-offset:2px}
+header select,header button{background:#ffffff1f;border-color:#ffffff66;color:#fff}header option{color:#0c2f35;background:#fff}
+.count{text-align:center;padding-top:24px;position:relative;z-index:1}
+.count p{font-size:18px}
+#clock{font:600 clamp(56px,14vw,112px)/1.2 "Readex Pro",Tahoma,sans-serif;font-variant-numeric:tabular-nums;direction:ltr}
+.info{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;margin-top:10px}
+.scene{height:clamp(240px,34vw,390px);position:relative;margin-top:-6px}
+.scene svg{position:absolute;height:100%;aspect-ratio:1200/420;left:50%;transform:translateX(-50%);overflow:visible;max-width:none}
+.today{background:var(--ground);color:#fff;padding-block:20px 40px}
+.today h2{font-size:24px;margin-bottom:14px}
+#times{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#times li{padding:12px;border-radius:12px}#times b{display:block;font:600 21px/1.5 "Readex Pro",Tahoma,sans-serif;white-space:nowrap}
+#times small{font-size:14px}
+#times .next{background:#54c6bd;color:#06262b}
+section.m{padding-block:48px}.m p{color:var(--soft);max-width:68ch;margin:6px 0 20px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 4px;text-align:center;border-bottom:1px solid var(--line)}
+thead th{font-size:14px;color:var(--soft);font-weight:600}
+tbody th{text-align:start;font-weight:600}tbody th small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+td.k{font-weight:600;color:var(--hot)}tr.now{background:var(--tint)}
+.set{background:var(--tint);padding-block:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:20px}
+label{display:grid;gap:6px;font-weight:600}.set select{width:100%}
+.set p{margin-top:22px;max-width:70ch}
+@media(max-width:700px){#times{grid-template-columns:1fr}#times li{display:flex;justify-content:space-between;align-items:center;padding:7px 14px}#times small{font-size:17px}#times b{font-size:23px}
+table{font-size:13px}th,td{padding:9px 1px}thead th{font-size:13px;font-weight:400}}
+</style></head><body>
+<header id="sky"><div class="w">
+<div class="top"><h1>إمساكية رمضان</h1><select id="city" aria-label="المدينة"></select></div>
+<div class="count"><p id="label"></p><div id="clock" role="timer">--:--:--</div>
+<div class="info"><span id="ram"></span><button id="demo"></button></div></div></div>
+<div class="scene"><svg viewBox="0 0 1200 420" role="img" aria-label="موقع الشمس أو القمر بين الفجر والمغرب">
+<defs><linearGradient id="d" x1="1" x2="0"><stop stop-color="#6fdcd0"/><stop offset="1" stop-color="#1b8c8c"/></linearGradient>
+<g id="palm" fill="#0a2d33"><path d="M-5 0Q0-70-3-130L4-130Q8-70 7 0Z"/><path d="M0-130Q-30-165-66-128Q-32-146 0-124Q-40-130-54-88Q-28-118 0-124Q-12-108-10-78Q4-104 2-124Q36-116 50-84Q42-128 4-126Q38-146 68-122Q36-166 2-130Q14-160 44-176Q8-176 0-132Q-10-168-40-176Q-14-158 0-130Z"/></g>
+<g id="min"><path fill="#c98a5e" d="M-13 0V-190H13V0Z"/><path fill="#8d5540" d="M-13 0V-190H-2V0Z"/><path fill="#e3ad7c" d="M-20-190H20L15-178H-15ZM-17-120H17L13-110H-13Z"/><path fill="#c98a5e" d="M-9-190V-222H9V-190Z"/><path fill="url(#d)" d="M-12-222Q-15-240 0-256Q15-240 12-222Z"/><path stroke="#ffd9a0" stroke-width="3" d="M0-256V-272"/></g></defs>
+<g id="stars" fill="#fff"></g>
+<path d="M870 340A270 270 0 0 0 330 340" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 9"/>
+<g id="orb"></g>
+<path fill="#134a50" d="M-900 420V338H-700V320H-560V345H-380V312H-250V340H-60V322H70V342H190V316H300V340H900V318H1010V342H1140V310H1260V338H1420V320H1580V344H1760V316H1900V342H2100V420Z"/>
+<use href="#min" x="440" y="385"/><use href="#min" x="760" y="385"/>
+<path fill="#b87650" d="M480 385V300H720V385Z"/><path fill="#8d5540" d="M480 385V300H545V385Z"/>
+<path fill="#e3ad7c" d="M472 292H728V304H472Z"/><path fill="#1b8c8c" d="M545 292V268H655V292Z"/>
+<path fill="url(#d)" d="M545 268Q518 214 600 166Q682 214 655 268Z"/><path fill="#c9fff6" opacity=".5" d="M640 262Q656 218 616 186Q640 220 628 262Z"/>
+<path stroke="#ffd9a0" stroke-width="4" d="M600 168V142"/><circle cx="600" cy="146" r="5" fill="#ffd9a0"/>
+<path fill="#08252b" d="M575 385V345Q575 326 600 314Q625 326 625 345V385Z"/><path fill="#5b3029" d="M500 385V350Q500 337 515 329Q530 337 530 350V385ZM670 385V350Q670 337 685 329Q700 337 700 350V385Z"/>
+<g id="palms"></g><rect x="-900" y="383" width="3000" height="40" fill="#08252b"/>
+<g fill="#fff" font-size="21" text-anchor="middle"><text x="850" y="411">الفجر</text><text x="350" y="411">المغرب</text></g>
+</svg></div></header>
+<div class="today"><div class="w"><h2 id="date"></h2><ul id="times"></ul></div></div>
+<section class="m"><div class="w"><h2 id="mt"></h2><p id="mp"></p>
+<table><thead><tr><th>اليوم</th><th>إمساك</th><th>فجر</th><th>شروق</th><th>ظهر</th><th>عصر</th><th>مغرب</th><th>عشاء</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="set"><div class="w"><h2>طابقها مع مسجدك</h2><div class="grid" id="set"></div>
+<p>المواقيت محسوبة فلكياً وقد تختلف دقائق عن الجهة الرسمية في بلدك، فراجعها قبل ما تعتمد عليها. وقت الإمساك هنا احتياط قبل أذان الفجر. إعداداتك تنحفظ على هذا الجهاز فقط.</p></div></section>
+<script src="adhan.umd.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),DAY=864e5;
+// name, country, lat, lng, timezone, default method
+const CITIES=`بغداد|IQ|33.3152|44.3661|Asia/Baghdad|MuslimWorldLeague
+البصرة|IQ|30.5085|47.7804|Asia/Baghdad|MuslimWorldLeague
+الموصل|IQ|36.3400|43.1300|Asia/Baghdad|MuslimWorldLeague
+أربيل|IQ|36.1911|44.0092|Asia/Baghdad|MuslimWorldLeague
+السليمانية|IQ|35.5650|45.4329|Asia/Baghdad|MuslimWorldLeague
+كركوك|IQ|35.4681|44.3922|Asia/Baghdad|MuslimWorldLeague
+النجف|IQ|32.0000|44.3350|Asia/Baghdad|MuslimWorldLeague
+كربلاء|IQ|32.6160|44.0249|Asia/Baghdad|MuslimWorldLeague
+الرمادي|IQ|33.4258|43.2994|Asia/Baghdad|MuslimWorldLeague
+الناصرية|IQ|31.0439|46.2576|Asia/Baghdad|MuslimWorldLeague
+الكويت|KW|29.3759|47.9774|Asia/Kuwait|Kuwait
+مكة المكرمة|SA|21.4225|39.8262|Asia/Riyadh|UmmAlQura
+المدينة المنورة|SA|24.4686|39.6142|Asia/Riyadh|UmmAlQura
+الرياض|SA|24.7136|46.6753|Asia/Riyadh|UmmAlQura
+جدة|SA|21.4858|39.1925|Asia/Riyadh|UmmAlQura
+الدمام|SA|26.4207|50.0888|Asia/Riyadh|UmmAlQura
+دبي|AE|25.2048|55.2708|Asia/Dubai|Dubai
+أبوظبي|AE|24.4539|54.3773|Asia/Dubai|Dubai
+الدوحة|QA|25.2854|51.5310|Asia/Qatar|Qatar
+المنامة|BH|26.2285|50.5860|Asia/Bahrain|UmmAlQura
+مسقط|OM|23.5880|58.3829|Asia/Muscat|MuslimWorldLeague
+عمّان|JO|31.9539|35.9106|Asia/Amman|MuslimWorldLeague
+دمشق|SY|33.5138|36.2765|Asia/Damascus|MuslimWorldLeague
+بيروت|LB|33.8938|35.5018|Asia/Beirut|MuslimWorldLeague
+القاهرة|EG|30.0444|31.2357|Africa/Cairo|Egyptian`.split('\n').map(l=>{const[n,cc,lat,lng,tz,m]=l.split('|');return{n,cc,lat:+lat,lng:+lng,tz,m}});
+const METHODS=[['auto','حسب المدينة (تلقائي)'],['MuslimWorldLeague','رابطة العالم الإسلامي'],['UmmAlQura','أم القرى'],['Egyptian','الهيئة المصرية'],['Karachi','جامعة كراتشي'],['Kuwait','الكويت'],['Dubai','دبي'],['Qatar','قطر'],['Jafari','الجعفري (قم)'],['Tehran','جامعة طهران']];
+const adj=[-10,-5,-4,-3,-2,-1,0,1,2,3,4,5,10],ar=n=>Math.abs(n).toLocaleString('ar-u-nu-arab');
+const adjO=adj.map(n=>[n,n?`${n>0?'تأخير':'تقديم'} ${ar(n)} د`:'بدون تعديل']);
+const FIELDS=[['method','طريقة الحساب',METHODS],['imsak','الإمساك قبل الفجر',[0,5,10,15,20].map(n=>[n,n?ar(n)+' دقيقة':'مع أذان الفجر'])],
+['shift','بداية رمضان',[[-1,'قبل المتوقع بيوم'],[0,'الموعد المتوقع'],[1,'بعد المتوقع بيوم']]],['asr','وقت العصر',[['shafi','الجمهور'],['hanafi','الحنفي']]],
+['fajrAdj','تعديل الفجر',adjO],['magAdj','تعديل المغرب',adjO]];
+let s={city:'بغداد',method:'auto',imsak:'10',shift:'0',asr:'shafi',fajrAdj:'0',magAdj:'0'};
+try{const o=JSON.parse(localStorage.getItem('imsakiya')||'{}');for(const k in s)if(typeof o[k]==='string')s[k]=o[k]}catch{}
+if(!CITIES.some(c=>c.n===s.city))s.city='بغداد';
+for(const[k,,o]of FIELDS)if(!o.some(x=>String(x[0])===s[k]))s[k]={method:'auto',imsak:'10',asr:'shafi'}[k]||'0';
+const opts=(o,v)=>o.map(([a,b])=>`<option value="${a}"${String(a)===v?' selected':''}>${b}</option>`).join('');
+$('city').innerHTML=opts(CITIES.map(c=>[c.n,c.n]),s.city);
+$('set').innerHTML=FIELDS.map(([k,t,o])=>`<label for="${k}">${t}<select id="${k}">${opts(o,s[k])}</select></label>`).join('');
+
+const hij=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric',timeZone:'UTC'});
+const hijri=d=>{const o={};for(const p of hij.formatToParts(d))o[p.type]=parseInt(p.value);return o};
+let city,skew=0,R,cur,key='';
+const now=()=>Date.now()+skew;
+// Calendar days are UTC-midnight stamps; prayer times are real instants.
+const dayOf=t=>{const o={};for(const p of new Intl.DateTimeFormat('en-u-nu-latn',{timeZone:city.tz,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(t))o[p.type]=+p.value;return Date.UTC(o.year,o.month-1,o.day)};
+const findRamadan=today=>{for(let d=today-32*DAY;;d+=DAY){const h=hijri(d);if(h.month===9&&h.day===1&&d+(+s.shift+29)*DAY>=today)return{start:d+s.shift*DAY,year:h.year}}};
+const inR=d=>d>=R.start&&d<R.start+30*DAY;
+const times=d=>{const m=s.method==='auto'?city.m:s.method,A=adhan;let p;
+if(m==='Jafari'){p=new A.CalculationParameters('Other',16,14);p.maghribAngle=4}else p=A.CalculationMethod[m]();
+p.madhab=s.asr==='hanafi'?A.Madhab.Hanafi:A.Madhab.Shafi;
+p.adjustments.fajr=+s.fajrAdj;p.adjustments.maghrib=+s.magAdj;
+if(m==='UmmAlQura'&&inR(d))p.adjustments.isha=30; // Umm al-Qura: isha is 120 min after maghrib in Ramadan
+const u=new Date(d),t=new A.PrayerTimes(new A.Coordinates(city.lat,city.lng),new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate()),p);
+return{imsak:+t.fajr-s.imsak*6e4,fajr:+t.fajr,sunrise:+t.sunrise,dhuhr:+t.dhuhr,asr:+t.asr,maghrib:+t.maghrib,isha:+t.isha}};
+const NAMES={imsak:'الإمساك',fajr:'الفجر',sunrise:'الشروق',dhuhr:'الظهر',asr:'العصر',maghrib:'المغرب',isha:'العشاء'};
+const loc=()=>`ar-${city.cc}-u-ca-gregory-nu-arab`;
+const hm=(t,p)=>{const x=new Intl.DateTimeFormat('ar-u-nu-arab',{timeZone:city.tz,hour:'numeric',minute:'2-digit',hour12:true}).formatToParts(t),g=k=>x.find(a=>a.type===k).value;return g('hour')+':'+g('minute')+(p?' '+g('dayPeriod'):'')};
+const gd=(d,o)=>new Intl.DateTimeFormat(loc(),{timeZone:'UTC',...o}).format(d);
+const days=n=>n===1?'يوم واحد':n===2?'يومين':n<=10?ar(n)+' أيام':ar(n)+' يوم';
+
+function next(t,d){const T=times(d),N=times(d+DAY);
+if(inR(d)&&t>=T.imsak&&t<T.maghrib)return['maghrib',T.maghrib,'باقي على الإفطار'];
+if(inR(d)&&t<T.imsak)return['imsak',T.imsak,'باقي على الإمساك'];
+if(inR(d+DAY)&&t>=T.maghrib)return['imsak',N.imsak,'باقي على الإمساك'];
+for(const k in T)if(k!=='imsak'&&T[k]>t)return[k,T[k],(k==='sunrise'?'باقي على ':'باقي على أذان ')+NAMES[k]];
+return['fajr',N.fajr,'باقي على أذان الفجر']}
+function render(){city=CITIES.find(c=>c.n===s.city);const t=now(),d=dayOf(t);R=findRamadan(d);cur=null;key=[d,skew].join();
+const T=times(d);
+$('date').textContent=(skew?'معاينة: ':'')+gd(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+$('times').innerHTML=Object.keys(T).map(k=>`<li data-k="${k}"><small>${NAMES[k]}</small><b>${hm(T[k],1)}</b></li>`).join('');
+const n=Math.round((R.start-d)/DAY);
+$('ram').textContent=n>0?`باقي على رمضان ${days(n)}`:`اليوم ${ar(1-n)} من رمضان`;
+$('demo').textContent=skew?'ارجع لليوم':'شوف شكلها برمضان';$('demo').hidden=!skew&&n<=0;
+$('mt').textContent=`رمضان ${ar(R.year).replace(/٬/g,'')} هـ في ${city.n}`;
+$('mp').textContent=`المتوقع يبدأ ${gd(R.start,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}. البداية وعدد الأيام يثبتان بإعلان الهلال.`;
+$('rows').innerHTML=Array.from({length:30},(_,i)=>{const x=R.start+i*DAY,q=times(x);return`<tr${x===d?' class="now"':''}><th scope="row">${ar(i+1)}<small>${gd(x,{weekday:'long'})}<br>${gd(x,{day:'numeric',month:'long'})}</small></th>${Object.keys(q).map(k=>`<td${k==='imsak'||k==='maghrib'?' class="k"':''}>${hm(q[k])}</td>`).join('')}</tr>`}).join('');
+tick()}
+function sky(t,d){const T=times(d);let a,b,day=t>=T.fajr&&t<T.maghrib;
+if(day){a=T.fajr;b=T.maghrib}else if(t<T.fajr){a=times(d-DAY).maghrib;b=T.fajr}else{a=T.maghrib;b=times(d+DAY).fajr}
+const g=(t-a)/(b-a)*Math.PI,x=600+270*Math.cos(g),y=340-270*Math.sin(g);
+$('sky').dataset.sky=t>=T.fajr&&t<T.sunrise+18e5?'dawn':t>=T.sunrise&&t<T.maghrib-27e5?'day':t>=T.maghrib-27e5&&t<T.maghrib+24e5?'dusk':'night';
+$('stars').style.opacity=day?0:.8;
+$('orb').innerHTML=day?`<circle cx="${x}" cy="${y}" r="44" fill="#fff" opacity=".18"/><circle cx="${x}" cy="${y}" r="27" fill="#ffe3a6"/>`:`<path transform="translate(${x} ${y})" fill="#fff3d6" d="M8-27A28 28 0 1 0 26 12A23 23 0 1 1 8-27Z"/>`}
+let min=0;
+function tick(){const t=now(),d=dayOf(t);if([d,skew].join()!==key)return render();
+if(!cur||t>=cur[1]){cur=next(t,d);min=0;$('label').textContent=cur[2];document.querySelectorAll('#times li').forEach(l=>l.classList.toggle('next',l.dataset.k===cur[0]&&cur[1]===times(d)[cur[0]]))}
+const m=Math.floor(t/6e4);if(m!==min){min=m;sky(t,d)}
+const r=Math.max(0,Math.ceil((cur[1]-t)/1e3)),f=n=>n.toLocaleString('ar-u-nu-arab',{minimumIntegerDigits:2});
+$('clock').textContent=[r/3600|0,(r/60|0)%60,r%60].map(f).join(':')}
+$('stars').innerHTML=Array.from({length:70},(_,i)=>`<circle cx="${(i*397)%2400-600}" cy="${(i*83)%250-20}" r="${1+i%3*.6}"/>`).join('');
+$('palms').innerHTML=[[250,.9],[345,.75],[868,.8],[960,1],[1130,.8],[90,1.05],[-90,.8],[-260,1],[1300,1],[1480,.85]].map(([x,k])=>`<use href="#palm" transform="translate(${x} 388) scale(${k})"/>`).join('');
+for(const k of['city',...FIELDS.map(f=>f[0])])$(k).addEventListener('change',e=>{s[k]=e.target.value;try{localStorage.setItem('imsakiya',JSON.stringify(s))}catch{}render()});
+$('demo').addEventListener('click',()=>{skew=skew?0:R.start-dayOf(Date.now());render()});
+render();setInterval(tick,1000);
+if('serviceWorker'in navigator&&self===top)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
