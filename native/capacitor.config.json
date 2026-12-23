@@ -3,5 +3,15 @@
   "appName": "إمساكية رمضان",
   "webDir": "www",
   "backgroundColor": "#08252b",
-  "plugins": { "LocalNotifications": { "smallIcon": "ic_stat_moon", "iconColor": "#1b8c8c" } }
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_moon",
+      "iconColor": "#1b8c8c"
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  }
 }
