@@ -93,7 +93,9 @@ if('mediaSession'in navigator)for(const[a,f]of[['play',toggle],['pause',toggle],
 function home(){if(!M)return;$('qGo').textContent=st.page>1?`كمّل القراءة، صفحة ${ar(st.page)}`:'افتح المصحف';for(const o of $('qSura').options){const ok=has(+o.value);o.disabled=!ok;o.textContent=`${ar(o.value)}. ${M.suras[o.value-1][0]}${ok?'':' (ما متوفرة لهذا القارئ)'}`}$('qSura').value=st.s;$('qRec').value=st.r}
 meta.then(()=>{const fill=(i,l)=>$(i).append(...l.map(([v,t])=>el('option',{value:v,textContent:t})));
 if(!M.surah.some(x=>x[0]===st.r))st.r=M.surah[0][0];st.s=near(st.s);if(!M.ayah.some(x=>x[0]===st.ar))st.ar=M.ayah[0][0];
-fill('qRec',M.surah);fill('qSura',M.suras.map((x,i)=>[i+1,`${ar(i+1)}. ${x[0]}`]));fill('qAya',M.ayah);fill('qJuz',M.juz.map((_,i)=>[i+1,'الجزء '+ar(i+1)]));$('qAya').value=st.ar;$('qCount').textContent=`${ar(M.surah.length)} قارئ`;home();
+// The Warsh reciter gets a group of his own at the top of both lists.
+const fillR=(i,l)=>{const w=x=>x[0]==='hichamlharraz',o=([v,t])=>el('option',{value:v,textContent:t});$(i).append(el('optgroup',{label:'رواية ورش عن نافع'},...l.filter(w).map(o)),el('optgroup',{label:'باقي القراء'},...l.filter(x=>!w(x)).map(o)))};
+fillR('qRec',M.surah);fill('qSura',M.suras.map((x,i)=>[i+1,`${ar(i+1)}. ${x[0]}`]));fillR('qAya',M.ayah);fill('qJuz',M.juz.map((_,i)=>[i+1,'الجزء '+ar(i+1)]));$('qAya').value=st.ar;$('qCount').textContent=`${ar(M.surah.length)} قارئ`;home();
 $('qRec').onchange=e=>{st.r=e.target.value;st.s=near(st.s);save();home();if(P?.m==='s')play({m:'s',s:near(P.s)})};$('qSura').onchange=e=>{st.s=+e.target.value;save()};
 $('qAya').onchange=e=>{st.ar=e.target.value;save();if(P?.m==='a')play({...P})};$('qPlay').onclick=()=>play({m:'s',s:st.s});route()}).catch(()=>{$('qCount').textContent='ما قدرت أحمّل بيانات القرآن. حدّث الصفحة.'});
 }
