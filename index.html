@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>إمساكية رمضان</title>
-<meta name="claude:search" content="إمساكية رمضان: Ramadan prayer timetable app in Arabic. Pick a city and calculation method to see today's prayer times, a live countdown to iftar or imsak, and the full 30-day Ramadan table. An illustrated sky with a turquoise dome and palms shows the sun or moon moving through the day. Also known as imsakiyah, prayer times or fasting calendar.">
+<meta name="claude:search" content="إمساكية رمضان: Ramadan prayer timetable app in Arabic. Pick a city and calculation method to see today's prayer times, a live countdown to iftar or imsak, and the full 30-day Ramadan table. A tracker logs fasting, prayers, adhkar, days to make up and Quran reading, saved on the device. An illustrated sky with a turquoise dome and palms shows the sun or moon moving through the day. Also known as imsakiyah, prayer times or fasting calendar.">
 <meta name="theme-color" content="#0b2b33">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -46,7 +46,36 @@ label{display:grid;gap:6px;font-weight:600}.set select{width:100%}
 .set p{margin-top:22px;max-width:70ch}
 @media(max-width:700px){#times{grid-template-columns:1fr}#times li{display:flex;justify-content:space-between;align-items:center;padding:7px 14px}#times small{font-size:17px}#times b{font-size:23px}
 table{font-size:13px}th,td{padding:9px 1px}thead th{font-size:13px;font-weight:400}}
+html{scroll-behavior:smooth;scroll-padding-top:16px}body{padding-bottom:58px}
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--ground);display:flex;justify-content:center;border-top:1px solid #ffffff26}
+nav a{color:#fff;text-decoration:none;flex:0 1 150px;min-height:57px;display:grid;place-items:center;font-size:15px}nav a:hover{background:#ffffff1a}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px 48px;margin-top:22px}
+.day{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:14px}.day b{text-align:center;font-size:18px}.day button{flex:none}
+button:disabled{opacity:.4;cursor:default}
+.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
+.fast{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.chk button,.fast button{min-height:52px;background:var(--tint);border-color:transparent}
+button[aria-pressed=true]{background:#54c6bd!important;color:#06262b;font-weight:600}button[aria-pressed=true]::before{content:"✓ "}
+#noFast[aria-pressed=true]{background:#f0a184!important}
+h3{font-size:18px;margin:0 0 12px}
+#moon{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#moon button{padding:0;min-height:44px;border:0;color:var(--ink);background:linear-gradient(to top,#54c6bd88 var(--f),var(--tint) var(--f))}
+#moon .miss{box-shadow:inset 0 0 0 2px var(--hot)}#moon [aria-current]{outline:3px solid var(--ink);outline-offset:-1px}
+.m p.note{font-size:14px;margin:12px 0 0}
+.qada{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;margin-top:36px;padding-top:28px;border-top:1px solid var(--line)}
+.big{font-size:44px;font-weight:600;line-height:1.6;display:block}
+.step{display:flex;align-items:center;gap:8px;margin-top:6px}.step button{width:46px;padding:0;font-size:22px}.step output{min-width:34px;text-align:center;font-weight:600;font-size:20px}
+#khatma{background:#0f4f55;color:#fff;padding-block:48px}#khatma p{max-width:68ch;margin-top:6px}
+#khatma button,#khatma select,#khatma input{background:#ffffff1f;border-color:#ffffff66;color:#fff}#khatma option{background:#fff;color:#0c2f35}
+#khatma .go{background:#ffe3a6;border-color:#ffe3a6;color:#0c2f35;font-weight:600}
+.juz{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;direction:rtl;margin:22px 0 6px}.juz i{height:44px;border-radius:4px;background:linear-gradient(to left,#ffe3a6 var(--f),#ffffff2e var(--f))}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:20px}
+#khatma input{font:inherit;font-size:16px;min-height:44px;width:120px;border:1px solid #ffffff66;border-radius:10px;padding:6px 14px}
+[hidden]{display:none!important}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.juz{grid-template-columns:repeat(15,minmax(0,1fr))}.juz i{height:30px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
+<nav aria-label="الأقسام"><a href="#sky">المواقيت</a><a href="#track">المتتبع</a><a href="#khatma">الختمة</a><a href="#month">الجدول</a><a href="#settings">الإعدادات</a></nav>
 <header id="sky"><div class="w">
 <div class="top"><h1>إمساكية رمضان</h1><select id="city" aria-label="المدينة"></select></div>
 <div class="count"><p id="label"></p><div id="clock" role="timer">--:--:--</div>
@@ -69,10 +98,25 @@ table{font-size:13px}th,td{padding:9px 1px}thead th{font-size:13px;font-weight:4
 <g fill="#fff" font-size="21" text-anchor="middle"><text x="850" y="411">الفجر</text><text x="350" y="411">المغرب</text></g>
 </svg></div></header>
 <div class="today"><div class="w"><h2 id="date"></h2><ul id="times"></ul></div></div>
-<section class="m"><div class="w"><h2 id="mt"></h2><p id="mp"></p>
+<section class="m" id="track"><div class="w"><h2>متتبع العبادات</h2>
+<div class="two"><div><div class="day"><button id="prev">السابق</button><b id="td" aria-live="polite"></b><button id="nxt">التالي</button></div>
+<div class="fast" id="fast"><button id="yesFast">صائم</button><button id="noFast">مفطر</button></div><div class="chk" id="chk"></div><p class="note" id="tn"></p></div>
+<div><h3 id="gt"></h3><div id="moon"></div><p class="note">كل ما تأشر أكثر يمتلئ المربع. الإطار الأحمر يعني يوم إفطار ينضاف للقضاء.</p></div></div>
+<div class="qada"><div><span class="big" id="left"></span>باقي عليك قضاء</div>
+<div>أيام عليك من قبل<div class="step"><button id="old-" aria-label="نقّص الأيام القديمة">−</button><output id="old"></output><button id="old+" aria-label="زيد الأيام القديمة">+</button></div></div>
+<div>أيام قضيتها<div class="step"><button id="paid-" aria-label="نقّص الأيام المقضية">−</button><output id="paid"></output><button id="paid+" aria-label="زيد الأيام المقضية">+</button></div></div>
+<span id="miss"></span></div></div></section>
+<section id="khatma"><div class="w"><h2 id="kt"></h2><p id="kp"></p>
+<div id="kNew" class="row"><label for="kMode">المدة<select id="kMode"><option value="ramadan">خلال رمضان</option><option value="30">٣٠ يوم من اليوم</option><option value="60">٦٠ يوم من اليوم</option></select></label>
+<label for="kTimes">عدد الختمات<select id="kTimes"><option value="1">ختمة واحدة</option><option value="2">ختمتين</option><option value="3">٣ ختمات</option></select></label><button id="kStart" class="go">ابدأ الختمة</button></div>
+<div id="kOn"><div class="juz" id="juz" role="img"></div><p id="kj"></p>
+<div class="row"><button id="kWird" class="go"></button><button id="kOne">زيد صفحة</button><label for="kPage">وصلت لصفحة<input id="kPage" type="number" inputmode="numeric" min="0" max="604"></label><button id="kReset"></button></div></div></div></section>
+<section class="m" id="month"><div class="w"><h2 id="mt"></h2><p id="mp"></p>
 <table><thead><tr><th>اليوم</th><th>إمساك</th><th>فجر</th><th>شروق</th><th>ظهر</th><th>عصر</th><th>مغرب</th><th>عشاء</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<section class="set"><div class="w"><h2>طابقها مع مسجدك</h2><div class="grid" id="set"></div>
-<p>المواقيت محسوبة فلكياً وقد تختلف دقائق عن الجهة الرسمية في بلدك، فراجعها قبل ما تعتمد عليها. وقت الإمساك هنا احتياط قبل أذان الفجر. إعداداتك تنحفظ على هذا الجهاز فقط.</p></div></section>
+<section class="set" id="settings"><div class="w"><h2>طابقها مع مسجدك</h2><div class="grid" id="set"></div>
+<p>المواقيت محسوبة فلكياً وقد تختلف دقائق عن الجهة الرسمية في بلدك، فراجعها قبل ما تعتمد عليها. وقت الإمساك هنا احتياط قبل أذان الفجر. إعداداتك تنحفظ على هذا الجهاز فقط.</p>
+<h3 style="margin-top:32px">نسخة احتياطية للمتتبع والختمة</h3><p style="margin:0">سجلك موجود على هذا الجهاز وبهذا المتصفح فقط، وإذا مسحت بيانات المتصفح يروح. نزّل نسخة بين فترة وفترة.</p>
+<div class="row"><button id="bSave">نزّل نسخة</button><button id="bLoad">استرجع نسخة</button><input type="file" id="bFile" accept=".json,application/json" hidden></div><p id="bMsg" role="status" style="margin-top:10px"></p></div></section>
 <script src="adhan.umd.min.js"></script>
 <script>{
 const $=i=>document.getElementById(i),DAY=864e5;
@@ -143,24 +187,88 @@ if(inR(d)&&t<T.imsak)return['imsak',T.imsak,'باقي على الإمساك'];
 if(inR(d+DAY)&&t>=T.maghrib)return['imsak',N.imsak,'باقي على الإمساك'];
 for(const k in T)if(k!=='imsak'&&T[k]>t)return[k,T[k],(k==='sunrise'?'باقي على ':'باقي على أذان ')+NAMES[k]];
 return['fajr',N.fajr,'باقي على أذان الفجر']}
+
+// --- Tracker. Saved in localStorage 'imsakiya-log'; day records are keyed by civil date, so moving the start of Ramadan never shifts them.
+const LOG='imsakiya-log',JUZ=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582,605];
+const ITEMS=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء'],['tar','التراويح'],['am','أذكار الصباح'],['pm','أذكار المساء'],['sad','صدقة']];
+const int=(v,a,b)=>Number.isFinite(+v)?Math.min(b,Math.max(a,Math.round(+v))):a;
+const stamp=v=>Number.isFinite(v)&&v%DAY===0;
+function clean(o){const L={days:{},old:int(o?.old,0,999),paid:int(o?.paid,0,999),khatma:null};
+for(const[k,v]of Object.entries(o?.days||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&v&&typeof v==='object'){const e={};if(v.fast==='y'||v.fast==='n')e.fast=v.fast;for(const[i]of ITEMS)if(v[i])e[i]=1;L.days[k]=e}
+const k=o?.khatma;if(k&&stamp(k.start)&&stamp(k.end)&&k.end>=k.start){const times=int(k.times,1,3);L.khatma={mode:String(k.mode),year:+k.year||0,start:k.start,end:k.end,times,done:int(k.done,0,604*times),day:stamp(k.day)?k.day:k.start,base:int(k.base,0,604*times)}}
+return L}
+let real=clean(),L,sel=null,arm=false,bad=false;
+const read=()=>{try{real=clean(JSON.parse(localStorage.getItem(LOG)||'{}'))}catch{}};read();L=real;
+const save=()=>{if(!skew)try{localStorage.setItem(LOG,JSON.stringify(L));bad=false;navigator.storage?.persist?.().catch(()=>{})}catch{bad=true}};
+const dk=d=>new Date(d).toISOString().slice(0,10),rec=d=>L.days[dk(d)]||{};
+const items=d=>ITEMS.filter(([i])=>i!=='tar'||inR(d+DAY));
+const score=d=>{const e=rec(d),n=items(d);return[n.filter(([i])=>e[i]).length+(inR(d)&&e.fast?1:0),n.length+(inR(d)?1:0)]};
+const pages=n=>n===1?'صفحة وحدة':n===2?'صفحتين':ar(n)+(n%100>=3&&n%100<=10?' صفحات':' صفحة');
+function put(d,k,v){const e={...rec(d)};if(v)e[k]=v;else delete e[k];if(Object.keys(e).length)L.days[dk(d)]=e;else delete L.days[dk(d)];save();track()}
+function track(){const today=dayOf(now());if(sel===null||sel>today)sel=today;const e=rec(sel),r=inR(sel),[a,b]=score(sel);
+$('td').textContent=(sel===today?'اليوم، ':'')+gd(sel,{weekday:'long',day:'numeric',month:'long'})+(r?` (${ar((sel-R.start)/DAY+1)} رمضان)`:'');
+$('nxt').disabled=sel>=today;$('fast').hidden=!r;
+$('yesFast').setAttribute('aria-pressed',e.fast==='y');$('noFast').setAttribute('aria-pressed',e.fast==='n');
+const f=document.activeElement?.id;
+$('chk').innerHTML=items(sel).map(([i,n])=>`<button id="c-${i}" data-i="${i}" aria-pressed="${!!e[i]}">${n}</button>`).join('');
+$('tn').textContent=`أشرت ${ar(a)} من ${ar(b)}.`+(skew?' هذه معاينة، والتأشير هنا ما ينحفظ.':bad?' انتبه: المتصفح يمنع التخزين، وما راح ينحفظ شي.':'');
+$('gt').textContent=`أيام رمضان ${ar(R.year).replace(/٬/g,'')} هـ`;
+$('moon').innerHTML=Array.from({length:30},(_,i)=>{const d=R.start+i*DAY,[x,y]=score(d);return`<button id="m-${i}" data-d="${d}" style="--f:${x/y*100}%"${rec(d).fast==='n'?' class="miss"':''}${d>today?' disabled':''}${d===sel?' aria-current="date"':''} aria-label="${ar(i+1)} رمضان، ${ar(x)} من ${ar(y)}">${ar(i+1)}</button>`}).join('');
+if(f&&/^[cm]-/.test(f))$(f)?.focus();
+const miss=Object.values(L.days).filter(x=>x.fast==='n').length;
+$('left').textContent=days(Math.max(0,miss+L.old-L.paid)).replace(/^٠ أيام$/,'٠ يوم');$('old').textContent=ar(L.old);$('paid').textContent=ar(L.paid);
+$('miss').textContent=miss?`منها ${days(miss)} من المتتبع`:'';
+$('old-').disabled=!L.old;$('paid-').disabled=!L.paid;$('paid+').disabled=L.paid>=miss+L.old;
+quran(today)}
+function quran(today){const k=L.khatma;$('kNew').hidden=!!k;$('kOn').hidden=!k;
+if(!k){$('kt').textContent='ختمة القرآن';$('kp').textContent='اختار المدة، وأحسبلك وردك اليومي. إذا فاتك يوم، ينقسم الباقي على الأيام المتبقية.';return}
+if(k.mode==='ramadan'&&k.year===R.year){k.start=R.start;k.end=R.start+28*DAY}
+if(k.day!==today){k.day=today;k.base=k.done}
+const all=604*k.times,left=Math.max(1,Math.round((k.end-Math.max(today,k.start))/DAY)+1),wird=Math.ceil((all-Math.min(k.base,k.done))/left),got=Math.max(0,k.done-k.base),rest=Math.min(all-k.done,Math.max(0,wird-got));
+const fin=k.done>=all,no=Math.min(k.times,Math.floor(k.done/604)+1),pg=fin?604:k.done-(no-1)*604;
+$('kt').textContent=fin?'ختمت القرآن، تقبّل الله':today>k.end?'كمّل ختمتك':rest?`ورد اليوم: ${pages(rest)}`:'خلصت ورد اليوم';
+$('kp').textContent=fin?'تكدر تبدي ختمة جديدة وقت ما تريد.':today>k.end?`انتهت المدة وباقي ${pages(all-k.done)}. كمّل براحتك أو ابدأ خطة جديدة.`:
+(today<k.start?`الخطة تبدأ ${gd(k.start,{weekday:'long',day:'numeric',month:'long'})}، وتكدر تسبقها. `:`باقي ${days(left)}. `)+`المتبقي ${pages(all-k.done)}، والخطة تخلص ${gd(k.end,{day:'numeric',month:'long'})}.`;
+$('juz').innerHTML=JUZ.slice(0,30).map((p,i)=>`<i style="--f:${int((pg-p+1)/(JUZ[i+1]-p)*100,0,100)}%"></i>`).join('');
+const j=JUZ.filter(p=>p<=Math.max(1,pg)).length;$('kj').textContent=(k.times>1?`الختمة ${ar(no)} من ${ar(k.times)}. `:'')+`وصلت لصفحة ${ar(pg)} من ${ar(604)}، الجزء ${ar(j)}.`;$('juz').setAttribute('aria-label',$('kj').textContent);
+$('kWird').hidden=fin||!rest||today>k.end;$('kWird').textContent=`قريت ${pages(rest)}`;$('kWird').dataset.n=rest;$('kOne').hidden=fin;$('kPage').parentNode.hidden=fin;$('kPage').value=pg;
+$('kReset').textContent=fin?'ختمة جديدة':arm?'أكيد؟ يروح تقدم الختمة':'ابدأ من جديد'}
+const goPage=n=>{const k=L.khatma;arm=false;k.done=int(n,0,604*k.times);if(k.done<k.base)k.base=k.done;save();track()};
+$('prev').onclick=()=>{sel-=DAY;track()};$('nxt').onclick=()=>{sel+=DAY;track()};
+$('yesFast').onclick=()=>put(sel,'fast',rec(sel).fast==='y'?'':'y');$('noFast').onclick=()=>put(sel,'fast',rec(sel).fast==='n'?'':'n');
+$('chk').onclick=e=>{const i=e.target.dataset.i;if(i)put(sel,i,rec(sel)[i]?0:1)};
+$('moon').onclick=e=>{if(e.target.dataset.d){sel=+e.target.dataset.d;track()}};
+for(const k of['old','paid'])for(const[c,n]of[['-',-1],['+',1]])$(k+c).onclick=()=>{L[k]=int(L[k]+n,0,999);save();track()};
+$('kStart').onclick=()=>{const t=dayOf(now()),mode=$('kMode').value;let start=t,end=t+(+mode-1)*DAY;if(mode==='ramadan'){start=R.start;end=R.start+28*DAY}
+L.khatma={mode,year:R.year,start,end,times:+$('kTimes').value,done:0,day:t,base:0};arm=false;save();track()};
+$('kWird').onclick=e=>goPage(L.khatma.done+ +e.target.dataset.n);$('kOne').onclick=()=>goPage(L.khatma.done+1);
+$('kPage').onchange=e=>{const k=L.khatma,no=Math.min(k.times-1,Math.floor(k.done/604));if(e.target.value==='')return track();goPage(no*604+int(e.target.value,0,604))};
+$('kReset').onclick=()=>{const k=L.khatma;if(!arm&&k.done&&k.done<604*k.times){arm=true;return track()}arm=false;L.khatma=null;save();track()};
+$('bSave').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'imsakiya',...real})],{type:'application/json'}));a.download=`imsakiya-${dk(dayOf(Date.now()))}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);$('bMsg').textContent='جهزت النسخة للتنزيل.'};
+$('bLoad').onclick=()=>$('bFile').click();
+$('bFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o?.app!=='imsakiya')throw 0;
+const n=clean(o);n.days={...real.days,...n.days};real=n;skew=0;L=real;sel=null;save();render();$('bMsg').textContent='رجعت النسخة. الأيام المسجلة هنا بقت، وأي يوم موجود بالاثنين انأخذ من النسخة.'}catch{$('bMsg').textContent='هذا الملف مو نسخة احتياطية من الإمساكية.'}};
+// Another tab saved: take its copy so this one never overwrites it.
+addEventListener('storage',e=>{if(e.key===LOG){read();if(!skew){L=real;track()}}});
 function render(){city=CITIES.find(c=>c.n===s.city);const t=now(),d=dayOf(t);R=findRamadan(d);cur=null;key=[d,skew].join();
 const T=times(d);
 $('date').textContent=(skew?'معاينة: ':'')+gd(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 $('times').innerHTML=Object.keys(T).map(k=>`<li data-k="${k}"><small>${NAMES[k]}</small><b>${hm(T[k],1)}</b></li>`).join('');
+if(lastDay!==d){if(sel===lastDay)sel=null;lastDay=d}
 const n=Math.round((R.start-d)/DAY);
 $('ram').textContent=n>0?`باقي على رمضان ${days(n)}`:`اليوم ${ar(1-n)} من رمضان`;
 $('demo').textContent=skew?'ارجع لليوم':'شوف شكلها برمضان';$('demo').hidden=!skew&&n<=0;
 $('mt').textContent=`رمضان ${ar(R.year).replace(/٬/g,'')} هـ في ${city.n}`;
 $('mp').textContent=`المتوقع يبدأ ${gd(R.start,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}. البداية وعدد الأيام يثبتان بإعلان الهلال.`;
 $('rows').innerHTML=Array.from({length:30},(_,i)=>{const x=R.start+i*DAY,q=times(x);return`<tr${x===d?' class="now"':''}><th scope="row">${ar(i+1)}<small>${gd(x,{weekday:'long'})}<br>${gd(x,{day:'numeric',month:'long'})}</small></th>${Object.keys(q).map(k=>`<td${k==='imsak'||k==='maghrib'?' class="k"':''}>${hm(q[k])}</td>`).join('')}</tr>`}).join('');
-tick()}
+track();tick()}
 function sky(t,d){const T=times(d);let a,b,day=t>=T.fajr&&t<T.maghrib;
 if(day){a=T.fajr;b=T.maghrib}else if(t<T.fajr){a=times(d-DAY).maghrib;b=T.fajr}else{a=T.maghrib;b=times(d+DAY).fajr}
 const g=(t-a)/(b-a)*Math.PI,x=600+270*Math.cos(g),y=340-270*Math.sin(g);
 $('sky').dataset.sky=t>=T.fajr&&t<T.sunrise+18e5?'dawn':t>=T.sunrise&&t<T.maghrib-27e5?'day':t>=T.maghrib-27e5&&t<T.maghrib+24e5?'dusk':'night';
 $('stars').style.opacity=day?0:.8;
 $('orb').innerHTML=day?`<circle cx="${x}" cy="${y}" r="44" fill="#fff" opacity=".18"/><circle cx="${x}" cy="${y}" r="27" fill="#ffe3a6"/>`:`<path transform="translate(${x} ${y})" fill="#fff3d6" d="M8-27A28 28 0 1 0 26 12A23 23 0 1 1 8-27Z"/>`}
-let min=0;
+let min=0,lastDay;
 function tick(){const t=now(),d=dayOf(t);if([d,skew].join()!==key)return render();
 if(!cur||t>=cur[1]){cur=next(t,d);min=0;$('label').textContent=cur[2];document.querySelectorAll('#times li').forEach(l=>l.classList.toggle('next',l.dataset.k===cur[0]&&cur[1]===times(d)[cur[0]]))}
 const m=Math.floor(t/6e4);if(m!==min){min=m;sky(t,d)}
@@ -169,7 +277,7 @@ $('clock').textContent=[r/3600|0,(r/60|0)%60,r%60].map(f).join(':')}
 $('stars').innerHTML=Array.from({length:70},(_,i)=>`<circle cx="${(i*397)%2400-600}" cy="${(i*83)%250-20}" r="${1+i%3*.6}"/>`).join('');
 $('palms').innerHTML=[[250,.9],[345,.75],[868,.8],[960,1],[1130,.8],[90,1.05],[-90,.8],[-260,1],[1300,1],[1480,.85]].map(([x,k])=>`<use href="#palm" transform="translate(${x} 388) scale(${k})"/>`).join('');
 for(const k of['city',...FIELDS.map(f=>f[0])])$(k).addEventListener('change',e=>{s[k]=e.target.value;try{localStorage.setItem('imsakiya',JSON.stringify(s))}catch{}render()});
-$('demo').addEventListener('click',()=>{skew=skew?0:R.start-dayOf(Date.now());render()});
+$('demo').addEventListener('click',()=>{skew=skew?0:R.start-dayOf(Date.now());L=skew?structuredClone(real):real;sel=null;arm=false;render()});
 render();setInterval(tick,1000);
 if('serviceWorker'in navigator&&self===top)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>
