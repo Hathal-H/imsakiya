@@ -18,7 +18,10 @@ python3 -m http.server 8000
 - `sw.js`: التخزين للعمل بدون إنترنت. غيّر `V` إذا تغيرت قائمة الملفات.
 - `manifest.webmanifest` والأيقونات: للإضافة إلى الشاشة الرئيسية.
 - `cities.txt`: المدن وتوقيتها، من [GeoNames](https://www.geonames.org) برخصة CC BY 4.0. ينبني بـ`native/build-cities.py`.
-- `fonts/`: خطوط Readex Pro وReem Kufi برخصة SIL OFL 1.1.
+- `quran.js`: قارئ المصحف والمكتبة الصوتية.
+- `quran/quran-uthmani.txt`: نص المصحف من [مشروع تنزيل](https://tanzil.net) (Uthmani 1.1)، حرفياً بدون أي تعديل وبإشعار حقوقه. ممنوع تعديله.
+- `quran/meta.json`: السور والصفحات والأجزاء وأسماء القراء، ينبني بـ`native/build-quran.py`.
+- `fonts/`: خطوط Readex Pro وReem Kufi وAmiri Quran برخصة SIL OFL 1.1.
 - `native/`: تطبيق الأندرويد (Capacitor) مع التنبيهات.
 - `adhan.umd.min.js`: مكتبة [adhan](https://github.com/batoulapps/adhan-js) 4.4.6 لحساب المواقيت، رخصة MIT (`adhan.LICENSE.txt`).
 
@@ -31,6 +34,11 @@ cd native && npm install && npm run apk
 ```
 
 الملف يطلع في `native/android/app/build/outputs/apk/debug/`. مفتاح `test.keystore` للتجربة فقط، ونسخة المتجر تحتاج مفتاح جديد خاص ما ينرفع هنا.
+
+## الصوت
+
+- التلاوات تنبث من [AlQuran Cloud](https://alquran.cloud) وما تنحفظ بالتطبيق. حقوقها لأصحابها، والاستخدام شخصي وتعليمي. إذا صار التطبيق تجاري لازم إذن من القراء.
+- أذان الأندرويد (`native/android/app/src/main/res/raw/adhan.mp3`): [تسجيل RJStefanski](https://freesound.org/s/255231/) لأذان الظهر، برخصة [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). التعديلات: قص البداية والنهاية، موازنة الصوت، وتحويله إلى أحادي. ما يُستخدم للفجر.
 
 ## البيانات
 

@@ -95,3 +95,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 Copyright 2015-2022 The Reem Kufi Project Authors (https://github.com/aliftype/reem-kufi).
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri).
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.

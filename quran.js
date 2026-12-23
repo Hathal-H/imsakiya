@@ -1,0 +1,84 @@
+// Quran reader and audio library. Text: quran/quran-uthmani.txt, verbatim from Tanzil and never edited here.
+// Audio streams from cdn.islamic.network; nothing is stored by the app.
+{
+const $=i=>document.getElementById(i),ar=n=>Number(n).toLocaleString('ar-u-nu-arab',{useGrouping:false}),CDN='https://cdn.islamic.network/quran/';
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+let M=null,T=null,start=[],st={page:1,size:28,r:'misharyrashidalafasy',ar:'alafasy',s:1};
+try{const o=JSON.parse(localStorage.getItem('imsakiya-quran')||'{}');for(const k in st)if(typeof o[k]===typeof st[k])st[k]=o[k]}catch{}
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,Math.round(n)||a));
+st.page=clamp(st.page,1,604);st.size=clamp(st.size,20,48);st.s=clamp(st.s,1,114);
+const save=()=>{try{localStorage.setItem('imsakiya-quran',JSON.stringify(st))}catch{}};
+const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r});
+const meta=get('quran/meta.json').then(r=>r.json()).then(m=>{M=m;let n=0;for(const s of m.suras){start.push(n);n+=s[1]}});
+let textP;const text=()=>textP??=get('quran/quran-uthmani.txt').then(r=>r.text()).then(t=>{T=M.suras.map(()=>[]);for(const l of t.split('\n')){const p=l.trim().split('|');if(p.length===3)T[p[0]-1][p[1]-1]=p[2]}}).catch(e=>{textP=null;throw e});
+const cmp=(a,b)=>a[0]-b[0]||a[1]-b[1];
+const pageOf=(s,a)=>{let n=1;M.pages.forEach((p,i)=>{if(cmp(p,[s,a])<=0)n=i+1});return n};
+const juzOf=p=>M.juz.filter(j=>cmp(j,last(p))<=0).length;
+const next=(s,a)=>a<M.suras[s-1][1]?[s,a+1]:s<114?[s+1,1]:null,prev=(s,a)=>a>1?[s,a-1]:s>1?[s-1,M.suras[s-2][1]]:null;
+const last=p=>p<604?prev(...M.pages[p]):[114,6];
+const sura=s=>'سورة '+M.suras[s-1][0];
+
+// --- Reader
+let view='page',goal=0; // goal: surah to scroll to after drawing
+const open=()=>!$('mushaf').hidden;
+async function draw(){if(!open())return;await meta;$('qTitle').replaceChildren(...view==='index'?['الفهرس']:[sura(M.pages[st.page-1][0]),el('small',{textContent:`الجزء ${ar(juzOf(st.page))}`})]);
+$('qFoot').hidden=view==='index';$('qIndex').hidden=view!=='index';$('qPage').hidden=view==='index';$('qSwap').textContent=view==='index'?'المصحف':'الفهرس';
+if(view==='index')return index();
+$('qPage').textContent='جاري تحميل المصحف...';try{await text()}catch{$('qPage').textContent='ما قدرت أحمّل المصحف. تأكد من الإنترنت وحاول مرة ثانية.';return}
+const out=[],end=last(st.page);let par=el('p'),k=M.pages[st.page-1];
+for(;k&&cmp(k,end)<=0;k=next(...k)){const[s,a]=k;let t=T[s-1][a-1];
+if(a===1){if(par.childNodes.length)out.push(par);const hd=el('h3',{textContent:sura(s)});hd.dataset.s=s;out.push(hd);par=el('p');
+// Tanzil keeps the basmala at the head of verse 1; it is shown on its own line, as in the printed mushaf.
+if(s!==1&&s!==9){t=t.split(' ').slice(4).join(' ');out.push(el('p',{className:'bas',textContent:T[0][0]}))}}
+const v=el('span',{className:'aya',textContent:`${t} \u06dd${ar(a)}`,tabIndex:0});v.setAttribute('role','button');v.dataset.k=s+':'+a;par.append(v,' ')}
+if(par.childNodes.length)out.push(par);$('qPage').replaceChildren(...out);$('qPage').scrollTop=0;if(goal){const g=$('qPage').querySelector(`[data-s="${goal}"]`);if(g)$('qPage').scrollTop=g.offsetTop-$('qPage').offsetTop-8;goal=0}$('qPage').style.fontSize=st.size+'px';
+$('qNo').value=st.page;$('qPrev').disabled=st.page<=1;$('qNext').disabled=st.page>=604;
+const kh=window.imsakiya?.khatma();$('qDone').hidden=!kh;if(kh)$('qDone').textContent=kh.page>=st.page?'محسوبة':'خلصتها';$('qDone').disabled=!kh||kh.page>=st.page;mark()}
+function turn(p){st.page=clamp(p,1,604);view='page';save();home();draw()}
+const norm=x=>x.replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
+function index(){const q=norm($('qFind').value).replace(/^سوره /,'');$('qList').replaceChildren(...M.suras.map((x,i)=>[x,i+1]).filter(([x,n])=>!q||norm(x[0]).includes(q)||String(n)===q||ar(n)===q).map(([x,n])=>{const p=pageOf(n,1);
+return el('li',{},el('button',{onclick:()=>{goal=n;turn(p)}},`${ar(n)}. ${x[0]}`,el('small',{textContent:`${x[2]?'مكية':'مدنية'}، ${ar(x[1])} آية، صفحة ${ar(p)}`})))}))}
+function route(){const on=location.hash==='#mushaf';if(on===open())return;$('mushaf').hidden=!on;document.documentElement.classList.toggle('reading',on);if(on){draw();$('qTitle').focus({preventScroll:true})}}
+addEventListener('hashchange',route);
+const show=v=>{view=v;if(open())draw();else location.hash='mushaf'};
+$('qGo').onclick=()=>show('page');$('qIdx').onclick=()=>show('index');$('qSwap').onclick=()=>{view=view==='index'?'page':'index';draw()};
+$('qClose').onclick=()=>{location.hash='quran'};
+$('qPrev').onclick=()=>turn(st.page-1);$('qNext').onclick=()=>turn(st.page+1);$('qNo').onchange=e=>turn(e.target.valueAsNumber);
+$('qDone').onclick=()=>{window.imsakiya.reach(st.page);st.page<604?turn(st.page+1):draw()};
+for(const[i,d]of[['qBig',3],['qSmall',-3]])$(i).onclick=()=>{st.size=clamp(st.size+d,20,48);save();$('qPage').style.fontSize=st.size+'px'};
+$('qFind').oninput=index;$('qJuz').onchange=e=>{const j=e.target.value;e.target.value='';if(j)turn(pageOf(...M.juz[j-1]))};
+let x0,y0;$('qPage').addEventListener('touchstart',e=>{x0=e.touches.length===1?e.touches[0].clientX:null;y0=e.touches[0].clientY},{passive:true});
+$('qPage').addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy))turn(st.page+Math.sign(dx))},{passive:true});
+const tap=e=>{const v=e.target.closest('.aya');if(v){const[s,a]=v.dataset.k.split(':').map(Number);play({m:'a',s,a})}};
+$('qPage').onclick=tap;$('qPage').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.aya')){e.preventDefault();tap(e)}};
+addEventListener('keydown',e=>{if(!open()||view!=='page'||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowLeft')turn(st.page+1);if(e.key==='ArrowRight')turn(st.page-1);if(e.key==='Escape')$('qClose').click()});
+
+// --- Player: m 's' plays whole surahs, m 'a' goes verse by verse and follows the page.
+const au=new Audio(),pre=new Audio();pre.preload='auto';let P=null;
+const src=p=>{if(p.m==='s')return`${CDN}audio-surah/128/ar.${st.r}/${p.s}.mp3`;const r=M.ayah.find(x=>x[0]===st.ar);return`${CDN}audio/${r[2]}/ar.${r[0]}/${start[p.s-1]+p.a}.mp3`};
+const who=p=>(p.m==='s'?M.surah.find(x=>x[0]===st.r):M.ayah.find(x=>x[0]===st.ar))[1];
+const step=d=>{if(!P)return null;if(P.m==='s'){const s=P.s+d;return s>=1&&s<=114?{m:'s',s}:null}const k=(d>0?next:prev)(P.s,P.a);return k&&{m:'a',s:k[0],a:k[1]}};
+const mark=()=>document.querySelectorAll('.aya').forEach(v=>v.classList.toggle('on',P?.m==='a'&&v.dataset.k===P.s+':'+P.a));
+const clock=t=>Number.isFinite(t)?`${ar(Math.floor(t/60))}:${ar(Math.floor(t%60)).padStart(2,'٠')}`:'';
+function play(p){P=p;if(p.m==='s'){st.s=p.s;save();home()}$('pErr').textContent='';$('pWho').hidden=false;au.src=src(p);au.play().catch(()=>{});
+$('player').hidden=false;document.documentElement.classList.add('playing');$('pName').textContent=sura(p.s)+(p.m==='a'?`، الآية ${ar(p.a)}`:'');$('pWho').textContent=who(p);$('pTime').textContent='';$('pSeek').style.visibility=p.m==='a'?'hidden':'';
+$('pPrev').disabled=!step(-1);$('pNext').disabled=!step(1);
+if(p.m==='a'){const n=step(1);if(n)pre.src=src(n);const g=pageOf(p.s,p.a);if(open()&&view==='page'&&g!==st.page)turn(g);else mark();document.querySelector('.aya.on')?.scrollIntoView({block:'nearest'})}
+if('mediaSession'in navigator&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:$('pName').textContent,artist:who(p),artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]})}
+const stop=()=>{au.pause();au.removeAttribute('src');au.load();P=null;$('player').hidden=true;document.documentElement.classList.remove('playing');mark()};
+const toggle=()=>{if(!P)return;if(au.error)return play(P);au.paused?au.play().catch(()=>{}):au.pause()},go=d=>{const n=step(d);if(n)play(n)};
+$('pPlay').onclick=toggle;$('pPrev').onclick=()=>go(-1);$('pNext').onclick=()=>go(1);$('pStop').onclick=stop;
+au.onended=()=>step(1)?go(1):stop();au.onplay=au.onpause=()=>{$('pPlay').textContent=au.paused?'شغّل':'وقّف'};
+au.onerror=()=>{if(P){$('pWho').hidden=true;$('pErr').textContent='ما اشتغل الصوت. تأكد من الإنترنت.'}};
+au.ontimeupdate=()=>{if(P?.m!=='s')return;$('pTime').textContent=clock(au.currentTime)+(au.duration?' / '+clock(au.duration):'');if(document.activeElement!==$('pBar')||!drag)$('pBar').value=au.duration?au.currentTime/au.duration*1000:0};
+let drag=false;$('pBar').oninput=()=>{drag=true};$('pBar').onchange=e=>{drag=false;if(au.duration)au.currentTime=e.target.value/1000*au.duration};
+if('mediaSession'in navigator)for(const[a,f]of[['play',toggle],['pause',toggle],['previoustrack',()=>go(-1)],['nexttrack',()=>go(1)],['stop',stop]])try{navigator.mediaSession.setActionHandler(a,f)}catch{}
+
+// --- Home section
+function home(){if(!M)return;$('qGo').textContent=st.page>1?`كمّل القراءة، صفحة ${ar(st.page)}`:'افتح المصحف';$('qSura').value=st.s;$('qRec').value=st.r}
+meta.then(()=>{const fill=(i,l)=>$(i).append(...l.map(([v,t])=>el('option',{value:v,textContent:t})));
+if(!M.surah.some(x=>x[0]===st.r))st.r=M.surah[0][0];if(!M.ayah.some(x=>x[0]===st.ar))st.ar=M.ayah[0][0];
+fill('qRec',M.surah);fill('qSura',M.suras.map((x,i)=>[i+1,`${ar(i+1)}. ${x[0]}`]));fill('qAya',M.ayah);fill('qJuz',M.juz.map((_,i)=>[i+1,'الجزء '+ar(i+1)]));$('qAya').value=st.ar;$('qCount').textContent=`${ar(M.surah.length)} قارئ`;home();
+$('qRec').onchange=e=>{st.r=e.target.value;save();if(P?.m==='s')play({...P})};$('qSura').onchange=e=>{st.s=+e.target.value;save()};
+$('qAya').onchange=e=>{st.ar=e.target.value;save();if(P?.m==='a')play({...P})};$('qPlay').onclick=()=>play({m:'s',s:st.s});route()}).catch(()=>{$('qCount').textContent='ما قدرت أحمّل بيانات القرآن. حدّث الصفحة.'});
+}

@@ -2,11 +2,12 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>إمساكية رمضان</title>
-<meta name="claude:search" content="إمساكية رمضان: Ramadan prayer timetable app in Arabic. Search tens of thousands of cities worldwide or use your location, pick a calculation method to see today's prayer times, a live countdown to iftar or imsak, and the full 30-day Ramadan table. A tracker logs fasting, prayers, adhkar, days to make up and Quran reading, saved on the device. An illustrated sky with a turquoise dome and palms shows the sun or moon moving through the day. Also known as imsakiyah, prayer times or fasting calendar.">
+<meta name="claude:search" content="إمساكية رمضان: Ramadan prayer timetable app in Arabic. Search tens of thousands of cities worldwide or use your location, pick a calculation method to see today's prayer times, a live countdown to iftar or imsak, and the full 30-day Ramadan table. A tracker logs fasting, prayers, adhkar, days to make up and Quran reading, saved on the device. Includes a 604-page Quran reader and streamed recitations by many reciters. An illustrated sky with a turquoise dome and palms shows the sun or moon moving through the day. Also known as imsakiyah, prayer times or fasting calendar.">
 <meta name="theme-color" content="#0b2b33">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
+@font-face{font-family:"Amiri Quran";font-display:swap;src:url(fonts/amiri-quran-arabic-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Readex Pro";font-weight:400;font-display:swap;src:url(fonts/readex-pro-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
 @font-face{font-family:"Readex Pro";font-weight:400;font-display:swap;src:url(fonts/readex-pro-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+2010-206F,U+2212}
 @font-face{font-family:"Readex Pro";font-weight:600;font-display:swap;src:url(fonts/readex-pro-arabic-600-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+FB50-FDFF,U+FE70-FEFC}
@@ -84,13 +85,31 @@ dialog>div{height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(
 #q{font:inherit;font-size:16px;min-height:48px;width:100%;border:1px solid var(--line);border-radius:10px;padding:6px 14px;background:var(--bg);color:var(--ink)}
 #hits{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1}#hits button{width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 4px;overflow-wrap:anywhere}#hits small{color:var(--soft);display:block;font-size:14px}
 .set .chk button{background:var(--bg)}
+#quran{padding-bottom:36px}.go2{background:#1b6f73;border-color:#1b6f73;color:#fff;font-weight:600}
+#mushaf{position:fixed;inset:0 0 calc(58px + var(--sab));z-index:4;background:var(--bg);display:flex;flex-direction:column;padding-top:var(--sat)}
+.reading body{overflow:hidden}.playing #mushaf{bottom:calc(58px + var(--sab) + 104px)}.playing body{padding-bottom:calc(162px + var(--sab))}
+#mushaf .bar{padding:10px 16px;border-bottom:1px solid var(--line)}#qTitle{font:600 17px "Readex Pro",Tahoma,sans-serif;margin:0;flex:1;outline:0}
+#qPage{flex:1;overflow-y:auto;padding:8px max(16px,calc(50vw - 380px)) 28px;font-family:"Amiri Quran","Traditional Arabic",serif;line-height:2.25;overscroll-behavior:contain}
+#qPage p{max-width:none;margin:0;color:inherit;text-align:justify}#qPage h3{font:700 24px/1.5 "Reem Kufi",Tahoma,sans-serif;text-align:center;background:var(--tint);border-radius:12px;padding:8px;margin:16px 0 8px}#qPage .bas{text-align:center}
+.aya{cursor:pointer;border-radius:8px}.aya:hover{background:var(--tint)}.aya.on{background:#54c6bd66}
+#qIndex{flex:1;overflow-y:auto;padding:14px max(16px,calc(50vw - 380px))}#qList{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+#qList button{width:100%;text-align:start;background:var(--tint);border:0}#qList small{display:block;color:var(--soft);font-size:14px}
+#mushaf input{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:var(--bg);color:var(--ink)}#qFind{flex:1 1 180px}
+#qFoot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}#qFoot button,#qFoot select{padding:6px 11px}#qNo{width:64px;padding:6px 4px;text-align:center;appearance:textfield}#qNo::-webkit-inner-spin-button{display:none}#qAya{flex:0 1 190px}#qTitle small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+#player{position:fixed;inset:auto 0 calc(58px + var(--sab));z-index:5;height:104px;background:#0f4f55;color:#fff;padding:8px max(16px,calc(50vw - 380px));display:grid;grid-template-rows:auto 1fr;gap:4px}
+#player button{background:#ffffff1f;border-color:#ffffff55;color:#fff;padding:4px 12px}#player .bar{gap:8px;flex-wrap:nowrap}#player button{white-space:nowrap}#player .t{flex:1;line-height:1.35;min-width:0}#player b,#pWho{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pWho{font-size:14px}
+#pSeek{display:flex;align-items:center;gap:8px;font-size:14px;flex:1;min-width:0}#pBar{flex:1;min-width:0;width:0;accent-color:#ffe3a6;height:32px}#pTime{font-size:14px;white-space:nowrap}#pErr:empty{display:none}#pErr{font-size:14px}
 #khatma #kDate{width:185px;color-scheme:dark}
 [hidden]{display:none!important}
 @media(max-width:600px){dialog{width:100%;height:100%;border-radius:0}}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.juz{grid-template-columns:repeat(15,minmax(0,1fr))}.juz i{height:30px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
-<nav aria-label="الأقسام"><a href="#sky">المواقيت</a><a href="#track">المتتبع</a><a href="#khatma">الختمة</a><a href="#month">الجدول</a><a href="#settings">الإعدادات</a></nav>
+<div id="mushaf" role="dialog" aria-labelledby="qTitle" hidden><div class="bar"><h2 id="qTitle" tabindex="-1"></h2><button id="qSwap">الفهرس</button><button id="qClose">إغلاق</button></div>
+<div id="qPage"></div><div id="qIndex" hidden><div class="bar" style="padding:0;border:0;flex-wrap:wrap"><input id="qFind" type="search" placeholder="اسم السورة أو رقمها" aria-label="بحث عن سورة"><select id="qJuz" aria-label="اذهب إلى جزء"><option value="">اختار الجزء</option></select></div><ul id="qList"></ul></div>
+<div id="qFoot"><button id="qPrev">السابقة</button><input id="qNo" type="number" inputmode="numeric" min="1" max="604" aria-label="رقم الصفحة"><button id="qNext">التالية</button><button id="qDone" class="go2"></button><button id="qSmall" aria-label="صغّر الخط">أ−</button><button id="qBig" aria-label="كبّر الخط">أ+</button><select id="qAya" aria-label="قارئ الآيات"></select></div></div>
+<div id="player" role="region" aria-label="مشغّل القرآن" hidden><div class="bar"><div class="t"><b id="pName"></b><span id="pWho"></span><span id="pErr" role="status"></span></div><span id="pTime"></span><button id="pStop" aria-label="إغلاق المشغّل">×</button></div><div class="bar"><button id="pPrev">السابق</button><button id="pPlay">وقّف</button><button id="pNext">التالي</button><div id="pSeek"><input id="pBar" type="range" min="0" max="1000" value="0" aria-label="موضع التلاوة"></div></div></div>
+<nav aria-label="الأقسام"><a href="#sky">المواقيت</a><a href="#track">المتتبع</a><a href="#quran">القرآن</a><a href="#month">الجدول</a><a href="#settings">الإعدادات</a></nav>
 <header id="sky"><div class="w">
 <div class="top"><h1>إمساكية رمضان</h1><button id="city" aria-haspopup="dialog"></button></div>
 <div class="count"><p id="label"></p><div id="clock" role="timer">--:--:--</div>
@@ -121,6 +140,10 @@ dialog>div{height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(
 <div>أيام عليك من قبل<div class="step"><button id="old-" aria-label="نقّص الأيام القديمة">−</button><output id="old"></output><button id="old+" aria-label="زيد الأيام القديمة">+</button></div></div>
 <div>أيام قضيتها<div class="step"><button id="paid-" aria-label="نقّص الأيام المقضية">−</button><output id="paid"></output><button id="paid+" aria-label="زيد الأيام المقضية">+</button></div></div>
 <span id="miss"></span></div></div></section>
+<section class="m" id="quran"><div class="w"><h2>القرآن الكريم</h2><p>اقرأ المصحف صفحة صفحة، واضغط على أي آية حتى تسمعها.</p>
+<div class="row" style="margin-top:0"><button id="qGo" class="go2">افتح المصحف</button><button id="qIdx">فهرس السور</button></div>
+<h3 style="margin:32px 0 0">المكتبة الصوتية</h3><p style="margin:2px 0 0"><span id="qCount"></span>، والاستماع يحتاج إنترنت. أكثرهم برواية حفص، وبعضهم بروايات ثانية تختلف عن نص المصحف هنا.</p>
+<div class="row" style="margin-top:12px"><label for="qRec" style="flex:1 1 230px">القارئ<select id="qRec"></select></label><label for="qSura" style="flex:1 1 180px">السورة<select id="qSura"></select></label><button id="qPlay" class="go2">استمع</button></div></div></section>
 <section id="khatma"><div class="w"><h2 id="kt"></h2><p id="kp"></p>
 <div id="kNew" class="row"><label for="kMode">المدة<select id="kMode"><option value="ramadan">خلال رمضان</option><option value="7">٧ أيام</option><option value="10">١٠ أيام</option><option value="15">١٥ يوم</option><option value="30">٣٠ يوم</option><option value="60">٦٠ يوم</option><option value="90">٩٠ يوم</option><option value="180">٦ أشهر</option><option value="365">سنة</option><option value="days">عدد أيام أختاره</option><option value="date">أختم بتاريخ معين</option></select></label>
 <label for="kDays" id="kDaysL" hidden>عدد الأيام<input id="kDays" type="number" inputmode="numeric" min="1" max="1000" value="45"></label><label for="kDate" id="kDateL" hidden>تاريخ الختم<input id="kDate" type="date"></label>
@@ -131,8 +154,8 @@ dialog>div{height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(
 <table><thead><tr><th>اليوم</th><th>إمساك</th><th>فجر</th><th>شروق</th><th>ظهر</th><th>عصر</th><th>مغرب</th><th>عشاء</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="set" id="settings"><div class="w">
 <div id="alerts" hidden><h2>التنبيهات</h2><p id="aMsg" role="status" style="margin-top:6px"></p><div class="row" style="margin-top:14px"><button id="aOn"></button><button id="aExact">اسمح بالتوقيت الدقيق</button><button id="aTest">جرّب تنبيه بعد ١٠ ثواني</button></div>
-<div class="chk" id="aList" style="margin:16px 0 44px"></div></div><h2>طابقها مع مسجدك</h2><div class="grid" id="set"></div>
-<p>المواقيت محسوبة فلكياً وقد تختلف دقائق عن الجهة الرسمية في بلدك، فراجعها قبل ما تعتمد عليها. وقت الإمساك هنا احتياط قبل أذان الفجر. إعداداتك تنحفظ على هذا الجهاز فقط. بيانات المدن من <a href="https://www.geonames.org" style="color:inherit">GeoNames</a> برخصة CC BY 4.0.</p>
+<div class="chk" id="aList" style="margin:16px 0 12px"></div><button id="aAdhan"></button><p style="margin:8px 0 44px">الأذان للظهر والعصر والمغرب والعشاء. الفجر برنة الجهاز، لأن أذانه بيه "الصلاة خير من النوم" والتسجيل الحالي لأذان الظهر.</p></div><h2>طابقها مع مسجدك</h2><div class="grid" id="set"></div>
+<p>المواقيت محسوبة فلكياً وقد تختلف دقائق عن الجهة الرسمية في بلدك، فراجعها قبل ما تعتمد عليها. وقت الإمساك هنا احتياط قبل أذان الفجر. إعداداتك تنحفظ على هذا الجهاز فقط. بيانات المدن من <a href="https://www.geonames.org" style="color:inherit">GeoNames</a> برخصة CC BY 4.0. نص المصحف من <a href="https://tanzil.net" style="color:inherit">مشروع تنزيل</a>، والتلاوات من <a href="https://alquran.cloud" style="color:inherit">AlQuran Cloud</a> وحقوقها لأصحابها.<span id="adhanBy" hidden> تسجيل الأذان: <a href="https://freesound.org/s/255231/" style="color:inherit">RJStefanski</a> برخصة CC BY 3.0، معدّل الصوت.</span></p>
 <h3 style="margin-top:32px">نسخة احتياطية للمتتبع والختمة</h3><p style="margin:0">سجلك موجود على هذا الجهاز وبهذا المتصفح فقط، وإذا مسحت بيانات المتصفح يروح. نزّل نسخة بين فترة وفترة.</p>
 <div class="row"><button id="bSave">نزّل نسخة</button><button id="bLoad">استرجع نسخة</button><input type="file" id="bFile" accept=".json,application/json" hidden></div><p id="bMsg" role="status" style="margin-top:10px"></p></div></section>
 <dialog id="pick" aria-labelledby="pt"><div><div class="bar"><h2 id="pt" style="font-size:24px">اختار مدينتك</h2><button id="pClose">إغلاق</button></div>
@@ -270,6 +293,8 @@ const w=Math.ceil(604*$('kTimes').value/(Math.round((q.end-Math.max(q.start,t))/
 $('kPre').textContent=`وردك حوالي ${pages(w)} باليوم${w>=20?`، يعني تقريباً ${w<30?'جزء واحد':w<50?'جزئين':ar(Math.round(w/20))+(Math.round(w/20)<=10?' أجزاء':' جزء')}`:''}. تختم ${gd(q.end,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}.`}
 for(const i of['kMode','kTimes','kDays','kDate'])$(i).addEventListener('input',preview);
 const goPage=n=>{const k=L.khatma;arm=false;k.done=int(n,0,604*k.times);if(k.done<k.base)k.base=k.done;save();track()};
+// The reader reports finished pages here.
+window.imsakiya={khatma(){const k=L.khatma;return k&&k.done<604*k.times?{page:k.done%604}:null},reach(p){const k=L.khatma;if(k)goPage(Math.min(k.times-1,Math.floor(k.done/604))*604+p)}};
 $('prev').onclick=()=>{sel-=DAY;track()};$('nxt').onclick=()=>{sel+=DAY;track()};
 $('yesFast').onclick=()=>put(sel,'fast',rec(sel).fast==='y'?'':'y');$('noFast').onclick=()=>put(sel,'fast',rec(sel).fast==='n'?'':'n');
 $('chk').onclick=e=>{const i=e.target.dataset.i;if(i)put(sel,i,rec(sel)[i]?0:1)};
@@ -348,31 +373,32 @@ e=>m(e.code===1?'ما سمحت بالوصول للموقع. اسمح بيه من
 // --- Alerts, in the Android app only. The next 30 days are scheduled again whenever the app opens or a setting changes.
 const NAT=window.Capacitor?.isNativePlatform?.()?window.Capacitor.Plugins:null,LN=NAT?.LocalNotifications;
 const KINDS=[['suhoor','السحور (٤٥ د قبل الإمساك)'],['imsak','الإمساك'],['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب والإفطار'],['isha','العشاء']];
-let al={on:false};for(const[k]of KINDS)al[k]=true;
+let al={on:false,adhan:true};const hasAdhan=k=>al.adhan&&/^(dhuhr|asr|maghrib|isha)$/.test(k);for(const[k]of KINDS)al[k]=true;
 try{const o=JSON.parse(localStorage.getItem('imsakiya-alerts')||'{}');for(const k in al)if(typeof o[k]==='boolean')al[k]=o[k]}catch{}
 function planAlerts(from){const out=[],d0=dayOf(from);for(let i=0;i<30;i++){const d=d0+i*DAY,T=times(d),r=inR(d);
 KINDS.forEach(([k],x)=>{if(!al[k]||(k==='suhoor'||k==='imsak')&&!r)return;const t=k==='suhoor'?T.imsak-27e5:T[k];if(!(t>from+5e3))return;
 const title=k==='suhoor'?'وقت السحور':k==='imsak'?'حان وقت الإمساك':k==='maghrib'&&r?'حان وقت الإفطار':'حان وقت أذان '+NAMES[k];
-out.push({id:d/DAY*10+x,title,body:k==='suhoor'?`الإمساك ${hm(T.imsak,1)}، ${city.n}`:`${hm(t,1)}، ${city.n}`,at:t})})}return out}
+out.push({id:d/DAY*10+x,ch:hasAdhan(k)?'adhan':'prayer',title,body:k==='suhoor'?`الإمساك ${hm(T.imsak,1)}، ${city.n}`:`${hm(t,1)}، ${city.n}`,at:t})})}return out}
 let chain=Promise.resolve(),at0,exact=false;
 const say=x=>$('aMsg').textContent=x;
 function alertsUI(){$('aOn').textContent=al.on?'أوقف التنبيهات':'شغّل التنبيهات';$('aExact').hidden=!al.on||exact;$('aTest').hidden=$('aList').hidden=!al.on;
+$('aAdhan').setAttribute('aria-pressed',al.adhan);$('aAdhan').textContent='صوت الأذان';$('aAdhan').hidden=!al.on;
 $('aList').innerHTML=KINDS.map(([k,n])=>`<button id="a-${k}" data-k="${k}" aria-pressed="${al[k]}">${n}</button>`).join('')}
 async function syncAlerts(){if(!LN)return;const perm=(await LN.checkPermissions()).display;exact=(await LN.checkExactNotificationSetting()).exact_alarm==='granted';
 const old=(await LN.getPending()).notifications.filter(n=>n.id!==9);if(old.length)await LN.cancel({notifications:old.map(n=>({id:n.id}))});
-if(al.on&&perm==='granted'){await LN.createChannel({id:'prayer',name:'مواقيت الصلاة',importance:4,visibility:1,vibration:true});
-const list=planAlerts(Date.now());if(list.length)await LN.schedule({notifications:list.map(n=>({id:n.id,title:n.title,body:n.body,channelId:'prayer',isExactNotification:exact,schedule:{at:new Date(n.at),allowWhileIdle:true}}))});
+if(al.on&&perm==='granted'){await LN.createChannel({id:'prayer',name:'مواقيت الصلاة',importance:4,visibility:1,vibration:true});await LN.createChannel({id:'adhan',name:'الأذان',importance:4,visibility:1,vibration:true,sound:'adhan.mp3'});
+const list=planAlerts(Date.now());if(list.length)await LN.schedule({notifications:list.map(n=>({id:n.id,title:n.title,body:n.body,channelId:n.ch,isExactNotification:exact,schedule:{at:new Date(n.at),allowWhileIdle:true}}))});
 say(`التنبيهات شغالة لمدينة ${city.n}، ومجدولة لـ٣٠ يوم قدام. تتجدد كل ما تفتح التطبيق.`+(exact?'':' ممكن تتأخر دقائق إذا ما سمحت بالتوقيت الدقيق.'))}
 else say(al.on?'التنبيهات ممنوعة من إعدادات الجهاز. اسمح بيها للتطبيق وارجع هنا.':'يوصلك تنبيه بوقت كل صلاة، وبرمضان للسحور والإمساك والإفطار.');alertsUI()}
 function alertsSoon(){if(!LN)return;clearTimeout(at0);at0=setTimeout(()=>{if(skew)return;chain=chain.then(syncAlerts).catch(e=>{console.error(e);say('صار خطأ بجدولة التنبيهات. سكّر التطبيق وافتحه مرة ثانية.')})},400)}
 const keepAl=()=>{try{localStorage.setItem('imsakiya-alerts',JSON.stringify(al))}catch{}alertsUI();alertsSoon()};
-if(LN){$('alerts').hidden=false;alertsUI();
+if(LN){$('alerts').hidden=$('adhanBy').hidden=false;$('aAdhan').onclick=()=>{al.adhan=!al.adhan;keepAl()};alertsUI();
 $('aOn').onclick=async()=>{if(!al.on)await LN.requestPermissions().catch(()=>{});al.on=!al.on;keepAl()};
 $('aExact').onclick=()=>LN.changeExactNotificationSetting().then(alertsSoon,alertsSoon);
-$('aTest').onclick=()=>LN.schedule({notifications:[{id:9,title:'تجربة تنبيه',body:'التنبيهات تشتغل على جهازك.',channelId:'prayer',isExactNotification:exact,schedule:{at:new Date(Date.now()+1e4),allowWhileIdle:true}}]}).then(()=>say('سكّر الشاشة وانتظر ١٠ ثواني.'),()=>say('ما اشتغلت التجربة. تأكد من السماح بالتنبيهات.'));
+$('aTest').onclick=()=>LN.schedule({notifications:[{id:9,title:'تجربة تنبيه',body:'التنبيهات تشتغل على جهازك.',channelId:al.adhan?'adhan':'prayer',isExactNotification:exact,schedule:{at:new Date(Date.now()+1e4),allowWhileIdle:true}}]}).then(()=>say('سكّر الشاشة وانتظر ١٠ ثواني.'),()=>say('ما اشتغلت التجربة. تأكد من السماح بالتنبيهات.'));
 $('aList').onclick=e=>{const k=e.target.dataset.k;if(k){al[k]=!al[k];keepAl()}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)alertsSoon()})}
 $('demo').addEventListener('click',()=>{skew=skew?0:R.start-dayOf(Date.now());L=skew?structuredClone(real):real;sel=null;arm=false;render();alertsSoon()});
 render();setInterval(tick,1000);alertsSoon();
 if(!NAT&&'serviceWorker'in navigator&&self===top)navigator.serviceWorker.register('sw.js').catch(()=>{});
-}</script></body></html>
+}</script><script src="quran.js"></script></body></html>
