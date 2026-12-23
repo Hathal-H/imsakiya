@@ -13,8 +13,8 @@ android {
     defaultConfig {
         applicationId "io.github.hathal_h.imsakiya"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 10
-        versionName "1.2.4"
+        versionCode 11
+        versionName "1.2.5"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -34,8 +34,8 @@ android {
     }
     buildTypes {
         debug {
+            // Internal name only. Changing it makes Android treat the app as a different one, and people lose their saved record.
             applicationIdSuffix ".test"
-            versionNameSuffix "-test"
         }
         release {
             minifyEnabled true
