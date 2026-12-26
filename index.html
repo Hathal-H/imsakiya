@@ -55,7 +55,7 @@ table{font-size:13px}th,td{padding:9px 1px}thead th{font-size:13px;font-weight:4
 html{scroll-behavior:smooth;scroll-padding-top:var(--sat)}body{padding-bottom:calc(58px + var(--sab))}
 body::before{content:"";position:fixed;inset:0 0 auto;height:var(--sat);background:var(--ground);z-index:6}
 nav{padding-bottom:var(--sab);position:fixed;inset:auto 0 0;z-index:5;background:var(--ground);display:flex;justify-content:center;border-top:1px solid #ffffff26}
-nav a{color:#fff;text-decoration:none;flex:1 1 auto;max-width:150px;padding:0 3px;min-height:57px;display:grid;place-items:center;font-size:clamp(13px,3.9vw,15px)}nav a:hover{background:#ffffff1a}
+nav a{color:#fff;text-decoration:none;flex:1 1 auto;max-width:150px;padding:0 3px;min-height:57px;display:grid;place-items:center;font-size:clamp(11.5px,3.45vw,15px)}nav a:hover{background:#ffffff1a}
 .two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px 48px;margin-top:22px}
 .day{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:14px}.day b{text-align:center;font-size:18px}.day button{flex:none}
 button:disabled{opacity:.4;cursor:default}
@@ -65,6 +65,8 @@ button:disabled{opacity:.4;cursor:default}
 button[aria-pressed=true]{background:#54c6bd!important;color:#06262b;font-weight:600}button[aria-pressed=true]::before{content:"✓ "}
 #noFast[aria-pressed=true]{background:#f0a184!important}
 h3{font-size:18px;margin:0 0 12px}
+#pl{list-style:none;margin:0;padding:0;display:grid;gap:8px}#pl li{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--tint);border-radius:12px;padding:10px 14px}#pl .on{box-shadow:inset 0 0 0 2px #54c6bd}#pl b,#pl small,#pl em{display:block}#pl small,#occ small{font-size:14px;color:var(--soft)}#pl em{font-style:normal;font-weight:600;font-size:14px}#pl button{flex:none;background:var(--bg)}
+#occ details{border-bottom:1px solid var(--line);padding-block:4px}#occ summary{min-height:44px;display:list-item;padding-block:9px;font-weight:600;cursor:pointer}#occ details p{margin:0 0 10px}#occ details button{display:block;margin-bottom:10px}#occ details small{display:block;margin-bottom:10px}
 #moon{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 #moon button{padding:0;min-height:44px;border:0;color:var(--ink);background:linear-gradient(to top,#54c6bd88 var(--f),var(--tint) var(--f))}
 #moon .miss{box-shadow:inset 0 0 0 2px var(--hot)}#moon [aria-current]{outline:3px solid var(--ink);outline-offset:-1px}
@@ -118,7 +120,7 @@ dialog>div{height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(
 <div id="qPage"></div><div id="qIndex" hidden><div class="bar" style="padding:0;border:0;flex-wrap:wrap"><input id="qFind" type="search" placeholder="اسم السورة أو رقمها" aria-label="بحث عن سورة"><select id="qJuz" aria-label="اذهب إلى جزء"><option value="">اختار الجزء</option></select></div><ul id="qList"></ul></div>
 <div id="qFoot"><button id="qPrev">السابقة</button><input id="qNo" type="number" inputmode="numeric" min="1" max="604" aria-label="رقم الصفحة"><button id="qNext">التالية</button><button id="qDone" class="go2"></button><button id="qSmall" aria-label="صغّر الخط">أ−</button><button id="qBig" aria-label="كبّر الخط">أ+</button><select id="qAya" aria-label="قارئ الآيات"></select></div></div>
 <div id="player" role="region" aria-label="مشغّل القرآن" hidden><div class="bar"><div class="t"><b id="pName"></b><span id="pWho"></span><span id="pErr" role="status"></span></div><span id="pTime"></span><button id="pStop" aria-label="إغلاق المشغّل">×</button></div><div class="bar"><button id="pPrev">السابق</button><button id="pPlay">وقّف</button><button id="pNext">التالي</button><div id="pSeek"><input id="pBar" type="range" min="0" max="1000" value="0" aria-label="موضع التلاوة"></div></div></div>
-<nav aria-label="الأقسام"><a href="#sky">المواقيت</a><a href="#track">المتتبع</a><a href="#quran">القرآن</a><a href="#adhkar">الأذكار</a><a href="#month">الجدول</a><a href="#settings">الإعدادات</a></nav>
+<nav aria-label="الأقسام"><a href="#sky">المواقيت</a><a href="#salat">الصلوات</a><a href="#track">المتتبع</a><a href="#quran">القرآن</a><a href="#adhkar">الأذكار</a><a href="#month">الجدول</a><a href="#settings">الإعدادات</a></nav>
 <header id="sky"><div class="w">
 <div class="top"><h1>إمساكية رمضان</h1><button id="city" aria-haspopup="dialog"></button></div>
 <div class="count"><p id="label"></p><div id="clock" role="timer">--:--:--</div>
@@ -141,6 +143,21 @@ dialog>div{height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(
 <g fill="#fff" font-size="21" text-anchor="middle"><text x="850" y="411">الفجر</text><text x="350" y="411">المغرب</text></g>
 </svg></div></header>
 <div class="today"><div class="w"><h2 id="date"></h2><ul id="times"></ul></div></div>
+<section class="m" id="salat"><div class="w"><h2>الصلوات</h2><p>السنن والنوافل بأوقاتها، غير الفروض الخمسة. أشر على اللي صليتها.</p>
+<div class="two"><div><div class="day"><button id="sPrev">السابق</button><b id="pd" aria-live="polite"></b><button id="sNxt">التالي</button></div>
+<ul id="pl"></ul><p class="note" id="pn"></p></div>
+<div><h3>صلوات بمناسبتها</h3><div id="occ">
+<details><summary>الجمعة</summary><p>ركعتين جماعة بعد الخطبة، بدل صلاة الظهر يوم الجمعة. وبعدها سنة ركعتين أو أربع. ومن السنة الغسل قبلها.</p><small>ابن ماجه 1063، مسلم 881 و882، البخاري 877</small></details>
+<details><summary>التراويح</summary><p>قيام ليالي رمضان، من بعد العشاء لحد الفجر، ركعتين ركعتين. عددها يختلف بين المساجد والمذاهب. تطلع وحدها بالقائمة فوق من يدخل رمضان.</p><small>البخاري 2009، البخاري 990</small></details>
+<details><summary>العيدين</summary><p>ركعتين يوم الفطر وركعتين يوم الأضحى، من بعد ارتفاع الشمس لحد قبل الظهر، وبعدها الخطبة. بيها تكبيرات زايدة: ٧ بالأولى و٥ بالثانية بهذا الحديث، وعددها يختلف بين المذاهب.</p><small>ابن ماجه 1063، البخاري 964، أبو داود 1151</small></details>
+<details><summary>الاستخارة</summary><p>ركعتين من غير الفريضة من تحتار بأمر، وبعدها تدعي بدعاء الاستخارة وتذكر حاجتك.</p><button data-dua="25">دعاء الاستخارة</button><small>البخاري 1166</small></details>
+<details><summary>تحية المسجد</summary><p>ركعتين من تدخل المسجد، قبل لا تكعد.</p><small>البخاري 444، مسلم 714</small></details>
+<details><summary>الجنازة</summary><p>تنصلى وقوف بدون ركوع ولا سجود، بأربع تكبيرات: الفاتحة بعد الأولى، والصلاة على النبي ﷺ بعد الثانية، والدعاء للميت بعد الثالثة، والسلام بعد الرابعة. بعض التفاصيل تختلف بين المذاهب.</p><button data-dua="55">الدعاء للميت</button><small>التكبيرات الأربع: البخاري 1333، مسلم 951</small></details>
+<details><summary>الكسوف والخسوف</summary><p>ركعتين طويلة من تنكسف الشمس أو ينخسف القمر، وبكل ركعة ركوعين. عند الحنفية ركوع واحد مثل باقي الصلوات.</p><small>البخاري 1047، البخاري 1065</small></details>
+<details><summary>الاستسقاء</summary><p>ركعتين جماعة من ينقطع المطر، ويه دعاء واستغفار.</p><button data-dua="63">أدعية الاستسقاء</button><small>البخاري 1024، الترمذي 558</small></details>
+</div>
+<p class="note"><b>أوقات ما تنصلى بيها النوافل العامة:</b> من بعد صلاة الفجر لحد ما ترتفع الشمس، ومن تكون الشمس بنص السما قبل الظهر، ومن بعد صلاة العصر لحد المغرب. (البخاري 586، مسلم 831)</p>
+<p class="note">عدد الركعات وبعض الأحكام تختلف بين المذاهب، فاتبع مذهبك أو اسأل شيخ تثق بيه.</p></div></div></div></section>
 <section class="m" id="track"><div class="w"><h2>متتبع العبادات</h2>
 <div class="two"><div><div class="day"><button id="prev">السابق</button><b id="td" aria-live="polite"></b><button id="nxt">التالي</button></div>
 <div class="fast" id="fast"><button id="yesFast">صائم</button><button id="noFast">مفطر</button></div><div class="chk" id="chk"></div><p class="note" id="tn"></p></div>
@@ -165,7 +182,7 @@ dialog>div{height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(
 <section class="set" id="settings"><div class="w">
 <div id="alerts" hidden><h2>التنبيهات</h2><p id="aMsg" role="status" style="margin-top:6px"></p><div class="row" style="margin-top:14px"><button id="aOn"></button><button id="aExact">اسمح بالتوقيت الدقيق</button><button id="aTest">جرّب تنبيه بعد ١٠ ثواني</button></div>
 <div class="chk" id="aList" style="margin:16px 0 44px"></div></div><h2>طابقها مع مسجدك</h2><div class="grid" id="set"></div>
-<p>المواقيت محسوبة فلكياً وقد تختلف دقائق عن الجهة الرسمية في بلدك، فراجعها قبل ما تعتمد عليها. وقت الإمساك هنا احتياط قبل أذان الفجر. إعداداتك تنحفظ على هذا الجهاز فقط. بيانات المدن من <a href="https://www.geonames.org" style="color:inherit">GeoNames</a> برخصة CC BY 4.0. نص المصحف من <a href="https://tanzil.net" style="color:inherit">مشروع تنزيل</a>، والتلاوات من <a href="https://alquran.cloud" style="color:inherit">AlQuran Cloud</a> و<a href="https://mp3quran.net" style="color:inherit">MP3Quran</a> وحقوقها لأصحابها. الأذكار من كتاب حصن المسلم، والأدعية من مجموع الأذكار، للشيخ سعيد بن علي بن وهف القحطاني. نسخة ١.٢.٦.</p>
+<p>المواقيت محسوبة فلكياً وقد تختلف دقائق عن الجهة الرسمية في بلدك، فراجعها قبل ما تعتمد عليها. وقت الإمساك هنا احتياط قبل أذان الفجر. إعداداتك تنحفظ على هذا الجهاز فقط. بيانات المدن من <a href="https://www.geonames.org" style="color:inherit">GeoNames</a> برخصة CC BY 4.0. نص المصحف من <a href="https://tanzil.net" style="color:inherit">مشروع تنزيل</a>، والتلاوات من <a href="https://alquran.cloud" style="color:inherit">AlQuran Cloud</a> و<a href="https://mp3quran.net" style="color:inherit">MP3Quran</a> وحقوقها لأصحابها. الأذكار من كتاب حصن المسلم، والأدعية من مجموع الأذكار، للشيخ سعيد بن علي بن وهف القحطاني. نسخة ١.٣.٠.</p>
 <h3 style="margin-top:32px">نسخة احتياطية للمتتبع والختمة</h3><p style="margin:0">سجلك موجود على هذا الجهاز وبهذا المتصفح فقط، وإذا مسحت بيانات المتصفح يروح. نزّل نسخة بين فترة وفترة.</p>
 <div class="row"><button id="bSave">نزّل نسخة</button><button id="bLoad">استرجع نسخة</button><input type="file" id="bFile" accept=".json,application/json" hidden></div><p id="bMsg" role="status" style="margin-top:10px"></p></div></section>
 <dialog id="pick" aria-labelledby="pt"><div><div class="bar"><h2 id="pt" style="font-size:24px">اختار مدينتك</h2><button id="pClose">إغلاق</button></div>
@@ -250,18 +267,18 @@ return['fajr',N.fajr,'باقي على أذان الفجر']}
 
 // --- Tracker. Saved in localStorage 'imsakiya-log'; day records are keyed by civil date, so moving the start of Ramadan never shifts them.
 const LOG='imsakiya-log',JUZ=[1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582,605];
-const ITEMS=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء'],['tar','التراويح'],['am','أذكار الصباح'],['pm','أذكار المساء'],['sad','صدقة']];
+const ITEMS=[['fajr','الفجر'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء'],['tar','التراويح'],['am','أذكار الصباح'],['pm','أذكار المساء'],['sad','صدقة']],NAFL=['sf','duha','sz1','sz2','sm','si','qiyam','witr'];
 const int=(v,a,b)=>Number.isFinite(+v)?Math.min(b,Math.max(a,Math.round(+v))):a;
 const stamp=v=>Number.isFinite(v)&&v%DAY===0;
 function clean(o){const L={days:{},old:int(o?.old,0,999),paid:int(o?.paid,0,999),khatma:null};
-for(const[k,v]of Object.entries(o?.days||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&v&&typeof v==='object'){const e={};if(v.fast==='y'||v.fast==='n')e.fast=v.fast;for(const[i]of ITEMS)if(v[i])e[i]=1;L.days[k]=e}
+for(const[k,v]of Object.entries(o?.days||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&v&&typeof v==='object'){const e={};if(v.fast==='y'||v.fast==='n')e.fast=v.fast;for(const i of[...ITEMS.map(x=>x[0]),...NAFL])if(v[i])e[i]=1;L.days[k]=e}
 const k=o?.khatma;if(k&&stamp(k.start)&&stamp(k.end)&&k.end>=k.start){const times=int(k.times,1,3);L.khatma={mode:String(k.mode),year:+k.year||0,start:k.start,end:k.end,times,done:int(k.done,0,604*times),day:stamp(k.day)?k.day:k.start,base:int(k.base,0,604*times)}}
 return L}
 let real=clean(),L,sel=null,arm=false,bad=false;
 const read=()=>{try{real=clean(JSON.parse(localStorage.getItem(LOG)||'{}'))}catch{}};read();L=real;
 const save=()=>{if(!skew)try{localStorage.setItem(LOG,JSON.stringify(L));bad=false;navigator.storage?.persist?.().catch(()=>{})}catch{bad=true}};
 const dk=d=>new Date(d).toISOString().slice(0,10),rec=d=>L.days[dk(d)]||{};
-const items=d=>ITEMS.filter(([i])=>i!=='tar'||inR(d+DAY));
+const items=d=>ITEMS.filter(([i])=>i!=='tar'||inR(d+DAY)).map(x=>x[0]==='dhuhr'&&fri(d)?['dhuhr','الجمعة أو الظهر']:x);
 const score=d=>{const e=rec(d),n=items(d);return[n.filter(([i])=>e[i]).length+(inR(d)&&e.fast?1:0),n.length+(inR(d)?1:0)]};
 const pages=n=>n===1?'صفحة وحدة':n===2?'صفحتين':ar(n)+(n%100>=3&&n%100<=10?' صفحات':' صفحة');
 function put(d,k,v){const e={...rec(d)};if(v)e[k]=v;else delete e[k];if(Object.keys(e).length)L.days[dk(d)]=e;else delete L.days[dk(d)];save();track()}
@@ -279,7 +296,7 @@ const miss=Object.values(L.days).filter(x=>x.fast==='n').length;
 $('left').textContent=days(Math.max(0,miss+L.old-L.paid)).replace(/^٠ أيام$/,'٠ يوم');$('old').textContent=ar(L.old);$('paid').textContent=ar(L.paid);
 $('miss').textContent=miss?`منها ${days(miss)} من المتتبع`:'';
 $('old-').disabled=!L.old;$('paid-').disabled=!L.paid;$('paid+').disabled=L.paid>=miss+L.old;
-quran(today)}
+quran(today);salat()}
 function quran(today){const k=L.khatma;$('kNew').hidden=$('kPre').hidden=!!k;if(!k)preview();$('kOn').hidden=!k;
 if(!k){$('kt').textContent='ختمة القرآن';$('kp').textContent='اختار المدة، وأحسبلك وردك اليومي. إذا فاتك يوم، ينقسم الباقي على الأيام المتبقية.';return}
 if(k.mode==='ramadan'&&k.year===R.year){k.start=R.start;k.end=R.start+28*DAY}
@@ -301,6 +318,26 @@ function preview(){const t=dayOf(now()),m=$('kMode').value,p=plan();$('kDaysL').
 $('kDate').min=dk(t);$('kDate').max=dk(t+1000*DAY);if(!$('kDate').value)$('kDate').value=dk(t+44*DAY);const q=p||plan();$('kStart').disabled=!q;if(!q)return $('kPre').textContent=m==='date'?'اختار تاريخ من اليوم وطالع، لحد ١٠٠٠ يوم.':'اكتب عدد أيام من ١ إلى ١٠٠٠.';
 const w=Math.ceil(604*$('kTimes').value/(Math.round((q.end-Math.max(q.start,t))/DAY)+1));
 $('kPre').textContent=`وردك حوالي ${pages(w)} باليوم${w>=20?`، يعني تقريباً ${w<30?'جزء واحد':w<50?'جزئين':ar(Math.round(w/20))+(Math.round(w/20)<=10?' أجزاء':' جزء')}`:''}. تختم ${gd(q.end,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}.`}
+// --- Voluntary prayers. Kept in the day records with the tracker's items, but outside its score. A night belongs to the day before it, until fajr.
+let ps=null,pHtml='',pTick=0;
+const fri=d=>new Date(d).getUTCDay()===5;
+function prayers(d){const T=times(d),N=times(d+DAY),third=N.fajr-(N.fajr-T.maghrib)/3,up=T.sunrise+9e5;return[
+['sf','سنة الفجر','ركعتين قبل الفرض',T.fajr,T.sunrise],
+['duha','الضحى','ركعتين أو أكثر',up,T.dhuhr-6e5],
+...(fri(d)?[['sz2','سنة الجمعة','ركعتين أو أربع بعد الصلاة',T.dhuhr,T.asr]]:[['sz1','سنة الظهر القبلية','٤ ركعات قبل الفرض',T.dhuhr,T.asr],['sz2','سنة الظهر البعدية','ركعتين بعد الفرض',T.dhuhr,T.asr]]),
+['sm','سنة المغرب','ركعتين بعد الفرض',T.maghrib,T.isha],
+['si','سنة العشاء','ركعتين بعد الفرض',T.isha,N.fajr],
+...(inR(d+DAY)?[['tar','التراويح','ركعتين ركعتين بعد العشاء',T.isha,N.fajr]]:[]),
+['qiyam','قيام الليل','ركعتين ركعتين. الثلث الأخير يبدأ '+hm(third,1),T.isha,N.fajr],
+['witr','الوتر','ركعة أو أكثر بعدد فردي، آخر صلاة الليل',T.isha,N.fajr]]}
+const pDay=()=>{const t=now(),d=dayOf(t);return t<times(d).fajr?d-DAY:d};
+function salat(){const t=now(),top=pDay(),d=ps===null||ps>top?top:ps,e=rec(d),P=prayers(d);
+const h=P.map(([k,n,w,a,b])=>{const on=t>=a&&t<b;return`<li${on?' class="on"':''}><div><b>${n}</b><small>${w}</small><small>من ${hm(a,1)} إلى ${hm(b,1)}</small>${on?'<em>وقتها هسه</em>':''}</div><button id="p-${k}" data-p="${k}" aria-pressed="${!!e[k]}" aria-label="صليت ${n}">صليتها</button></li>`}).join('');
+$('pd').textContent=(d===top?'اليوم، ':'')+gd(d,{weekday:'long',day:'numeric',month:'long'});$('sNxt').disabled=d>=top;
+$('pn').textContent=`صليت ${ar(P.filter(([k])=>e[k]).length)} من ${ar(P.length)}. السنن الرواتب ١٢ ركعة باليوم (الترمذي 415). ليلة اليوم تبقى مفتوحة لحد الفجر.`+(skew?' هذه معاينة، والتأشير هنا ما ينحفظ.':bad?' انتبه: المتصفح يمنع التخزين، وما راح ينحفظ شي.':'');
+if(h!==pHtml){const f=document.activeElement?.id;$('pl').innerHTML=pHtml=h;if(f?.startsWith('p-'))$(f)?.focus()}}
+$('sPrev').onclick=()=>{ps=(ps??pDay())-DAY;salat()};$('sNxt').onclick=()=>{ps+=DAY;if(ps>=pDay())ps=null;salat()};
+$('pl').onclick=e=>{const k=e.target.dataset.p;if(k){const d=ps??pDay();put(d,k,rec(d)[k]?0:1)}};
 for(const i of['kMode','kTimes','kDays','kDate'])$(i).addEventListener('input',preview);
 const goPage=n=>{const k=L.khatma;arm=false;k.done=int(n,0,604*k.times);if(k.done<k.base)k.base=k.done;save();track()};
 // The reader reports finished pages here.
@@ -343,6 +380,7 @@ $('stars').style.opacity=day?0:.8;
 $('orb').innerHTML=day?`<circle cx="${x}" cy="${y}" r="44" fill="#fff" opacity=".18"/><circle cx="${x}" cy="${y}" r="27" fill="#ffe3a6"/>`:`<path transform="translate(${x} ${y})" fill="#fff3d6" d="M8-27A28 28 0 1 0 26 12A23 23 0 1 1 8-27Z"/>`}
 let min=0,lastDay;
 function tick(){const t=now(),d=dayOf(t);if([d,skew].join()!==key)return render();
+if(Math.floor(t/2e4)!==pTick){pTick=Math.floor(t/2e4);salat()}
 if(!cur||t>=cur[1]){cur=next(t,d);min=0;$('label').textContent=cur[2];document.querySelectorAll('#times li').forEach(l=>l.classList.toggle('next',l.dataset.k===cur[0]&&cur[1]===times(d)[cur[0]]))}
 const m=Math.floor(t/6e4);if(m!==min){min=m;sky(t,d)}
 const r=Math.max(0,Math.ceil((cur[1]-t)/1e3)),f=n=>n.toLocaleString('ar-u-nu-arab',{minimumIntegerDigits:2});

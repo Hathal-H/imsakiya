@@ -37,7 +37,9 @@ const top=['quran','sunnah'].filter(k=>!q||norm(SETS[k][0]).includes(q)||hit(D[k
 const rows=D.hisn.map((c,i)=>[c,i]).filter(([c])=>!q||norm(c[0]).includes(q)||hit(c[1])).map(([c,i])=>btn(c[0],{26:'am',27:'pm',24:'salah',28:'sleep'}[i]||i,c[1].length));
 $('dBody').replaceChildren(top.length+rows.length?el('ul',{className:'grid'},...top,...rows):el('p',{textContent:'ما لگيت شي بهذا البحث.'}))}
 function route(){const on=location.hash==='#dhikr-open';if(on===open())return;$('dhikr').hidden=!on;document.documentElement.classList.toggle('praying',on);if(on){draw();$('dTitle').focus({preventScroll:true})}}
-addEventListener('hashchange',route);document.addEventListener('visibilitychange',()=>document.hidden||fresh());setInterval(fresh,20000);
+addEventListener('hashchange',route);
+// Buttons elsewhere on the page that open one chapter.
+document.addEventListener('click',e=>{const k=e.target.dataset?.dua;if(k){view=+k;location.hash='dhikr-open'}});document.addEventListener('visibilitychange',()=>document.hidden||fresh());setInterval(fresh,20000);
 $('dSets').append(...Object.entries(SETS).map(([k,s])=>el('button',{textContent:s[0],onclick:()=>{view=k;location.hash='dhikr-open'}})),el('button',{textContent:'كل الأبواب والبحث',className:'go2',onclick:()=>{view='all';location.hash='dhikr-open'}}));
 $('dClose').onclick=()=>{location.hash='adhkar'};$('dBack').onclick=()=>{view='all';draw()};$('dFind').oninput=()=>D&&list();
 addEventListener('keydown',e=>{if(open()&&e.key==='Escape')$('dClose').click()});route();
