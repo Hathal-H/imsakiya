@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>إمساكية رمضان</title>
-<meta name="claude:search" content="إمساكية رمضان: Ramadan prayer timetable app in Arabic. Search tens of thousands of cities worldwide or use your location, pick a calculation method to see today's prayer times, a live countdown to iftar or imsak, and the full 30-day Ramadan table. A tracker logs fasting, prayers, adhkar, days to make up and Quran reading, saved on the device. Includes a 604-page Quran reader and streamed recitations by many reciters. An illustrated sky with a turquoise dome and palms shows the sun or moon moving through the day. Also known as imsakiyah, prayer times or fasting calendar.">
+<title>مواقيت الصلاة</title>
+<meta name="claude:search" content="مواقيت الصلاة: prayer times app in Arabic. Search tens of thousands of cities worldwide or use your location, pick a calculation method to see today's prayer times, a live countdown to iftar or imsak, and a timetable for any Hijri month, with the imsak column in Ramadan. A tracker logs fasting, prayers, adhkar, days to make up and Quran reading, saved on the device. Includes a 604-page Quran reader and streamed recitations by many reciters. An illustrated sky with a turquoise dome and palms shows the sun or moon moving through the day. Also known as imsakiyah, prayer times or fasting calendar.">
 <meta name="theme-color" content="#0b2b33">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -67,6 +67,7 @@ button[aria-pressed=true]{background:#54c6bd!important;color:#06262b;font-weight
 h3{font-size:18px;margin:0 0 12px}
 #pl{list-style:none;margin:0;padding:0;display:grid;gap:8px}#pl li{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--tint);border-radius:12px;padding:10px 14px}#pl .on{box-shadow:inset 0 0 0 2px #54c6bd}#pl b,#pl small,#pl em{display:block}#pl small,#occ small{font-size:14px;color:var(--soft)}#pl em{font-style:normal;font-weight:600;font-size:14px}#pl button{flex:none;background:var(--bg)}
 #occ details{border-bottom:1px solid var(--line);padding-block:4px}#occ summary{min-height:44px;display:list-item;padding-block:9px;font-weight:600;cursor:pointer}#occ details p{margin:0 0 10px}#occ details button{display:block;margin-bottom:10px}#occ details small{display:block;margin-bottom:10px}
+#month h2{font-size:26px;text-align:center}#mGo{margin:0 0 20px}
 #moon{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 #moon button{padding:0;min-height:44px;border:0;color:var(--ink);background:linear-gradient(to top,#54c6bd88 var(--f),var(--tint) var(--f))}
 #moon .miss{box-shadow:inset 0 0 0 2px var(--hot)}#moon [aria-current]{outline:3px solid var(--ink);outline-offset:-1px}
@@ -122,7 +123,7 @@ dialog>div{height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(
 <div id="player" role="region" aria-label="مشغّل القرآن" hidden><div class="bar"><div class="t"><b id="pName"></b><span id="pWho"></span><span id="pErr" role="status"></span></div><span id="pTime"></span><button id="pStop" aria-label="إغلاق المشغّل">×</button></div><div class="bar"><button id="pPrev">السابق</button><button id="pPlay">وقّف</button><button id="pNext">التالي</button><div id="pSeek"><input id="pBar" type="range" min="0" max="1000" value="0" aria-label="موضع التلاوة"></div></div></div>
 <nav aria-label="الأقسام"><a href="#sky">المواقيت</a><a href="#salat">الصلوات</a><a href="#track">المتتبع</a><a href="#quran">القرآن</a><a href="#adhkar">الأذكار</a><a href="#month">الجدول</a><a href="#settings">الإعدادات</a></nav>
 <header id="sky"><div class="w">
-<div class="top"><h1>إمساكية رمضان</h1><button id="city" aria-haspopup="dialog"></button></div>
+<div class="top"><h1>مواقيت الصلاة</h1><button id="city" aria-haspopup="dialog"></button></div>
 <div class="count"><p id="label"></p><div id="clock" role="timer">--:--:--</div>
 <div class="info"><span id="ram"></span><button id="demo"></button></div></div></div>
 <div class="scene"><svg viewBox="0 0 1200 420" role="img" aria-label="موقع الشمس أو القمر بين الفجر والمغرب">
@@ -177,12 +178,12 @@ dialog>div{height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(
 <div id="kOn"><div class="juz" id="juz" role="img"></div><p id="kj"></p>
 <div class="row"><button id="kWird" class="go"></button><button id="kOne">زيد صفحة</button><label for="kPage">وصلت لصفحة<input id="kPage" type="number" inputmode="numeric" min="0" max="604"></label><button id="kReset"></button></div></div></div></section>
 <section class="m" id="adhkar"><div class="w"><h2>الأذكار والأدعية</h2><p>حصن المسلم كامل مع المصادر، وأدعية من القرآن والسنة. تشتغل بدون إنترنت.</p><div class="chk" id="dSets"></div></div></section>
-<section class="m" id="month"><div class="w"><h2 id="mt"></h2><p id="mp"></p>
-<table><thead><tr><th>اليوم</th><th>إمساك</th><th>فجر</th><th>شروق</th><th>ظهر</th><th>عصر</th><th>مغرب</th><th>عشاء</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="m" id="month"><div class="w"><div class="day"><button id="mPrev">السابق</button><h2 id="mt" aria-live="polite"></h2><button id="mNxt">التالي</button></div><p id="mp"></p><div class="row" id="mGo"><button id="mNow">الشهر الحالي</button><button id="mRam">إمساكية رمضان</button></div>
+<table><thead><tr><th>اليوم</th><th id="mImsak">إمساك</th><th>فجر</th><th>شروق</th><th>ظهر</th><th>عصر</th><th>مغرب</th><th>عشاء</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <section class="set" id="settings"><div class="w">
 <div id="alerts" hidden><h2>التنبيهات</h2><p id="aMsg" role="status" style="margin-top:6px"></p><div class="row" style="margin-top:14px"><button id="aOn"></button><button id="aExact">اسمح بالتوقيت الدقيق</button><button id="aTest">جرّب تنبيه بعد ١٠ ثواني</button></div>
 <div class="chk" id="aList" style="margin:16px 0 44px"></div></div><h2>طابقها مع مسجدك</h2><div class="grid" id="set"></div>
-<p>المواقيت محسوبة فلكياً وقد تختلف دقائق عن الجهة الرسمية في بلدك، فراجعها قبل ما تعتمد عليها. وقت الإمساك هنا احتياط قبل أذان الفجر. إعداداتك تنحفظ على هذا الجهاز فقط. بيانات المدن من <a href="https://www.geonames.org" style="color:inherit">GeoNames</a> برخصة CC BY 4.0. نص المصحف من <a href="https://tanzil.net" style="color:inherit">مشروع تنزيل</a>، والتلاوات من <a href="https://alquran.cloud" style="color:inherit">AlQuran Cloud</a> و<a href="https://mp3quran.net" style="color:inherit">MP3Quran</a> وحقوقها لأصحابها. الأذكار من كتاب حصن المسلم، والأدعية من مجموع الأذكار، للشيخ سعيد بن علي بن وهف القحطاني. نسخة ١.٣.٠.</p>
+<p>المواقيت محسوبة فلكياً وقد تختلف دقائق عن الجهة الرسمية في بلدك، فراجعها قبل ما تعتمد عليها. وقت الإمساك هنا احتياط قبل أذان الفجر. إعداداتك تنحفظ على هذا الجهاز فقط. بيانات المدن من <a href="https://www.geonames.org" style="color:inherit">GeoNames</a> برخصة CC BY 4.0. نص المصحف من <a href="https://tanzil.net" style="color:inherit">مشروع تنزيل</a>، والتلاوات من <a href="https://alquran.cloud" style="color:inherit">AlQuran Cloud</a> و<a href="https://mp3quran.net" style="color:inherit">MP3Quran</a> وحقوقها لأصحابها. الأذكار من كتاب حصن المسلم، والأدعية من مجموع الأذكار، للشيخ سعيد بن علي بن وهف القحطاني. نسخة ١.٤.٠.</p>
 <h3 style="margin-top:32px">نسخة احتياطية للمتتبع والختمة</h3><p style="margin:0">سجلك موجود على هذا الجهاز وبهذا المتصفح فقط، وإذا مسحت بيانات المتصفح يروح. نزّل نسخة بين فترة وفترة.</p>
 <div class="row"><button id="bSave">نزّل نسخة</button><button id="bLoad">استرجع نسخة</button><input type="file" id="bFile" accept=".json,application/json" hidden></div><p id="bMsg" role="status" style="margin-top:10px"></p></div></section>
 <dialog id="pick" aria-labelledby="pt"><div><div class="bar"><h2 id="pt" style="font-size:24px">اختار مدينتك</h2><button id="pClose">إغلاق</button></div>
@@ -247,7 +248,7 @@ const times=d=>{const m=s.method==='auto'?BY[city.cc]||'MuslimWorldLeague':s.met
 if(m==='Jafari'){p=new A.CalculationParameters('Other',16,14);p.maghribAngle=4}else p=A.CalculationMethod[m]();
 p.madhab=s.asr==='hanafi'?A.Madhab.Hanafi:A.Madhab.Shafi;
 p.adjustments.fajr=+s.fajrAdj;p.adjustments.maghrib=+s.magAdj;
-if(m==='UmmAlQura'&&inR(d))p.adjustments.isha=30; // Umm al-Qura: isha is 120 min after maghrib in Ramadan
+if(m==='UmmAlQura'&&(inR(d)||hijri(d-s.shift*DAY).month===9))p.adjustments.isha=30; // Umm al-Qura: isha is 120 min after maghrib in Ramadan
 const at=new A.Coordinates(city.lat,city.lng);p.highLatitudeRule=A.HighLatitudeRule.recommended(at);p.polarCircleResolution=A.PolarCircleResolution.AqrabYaum;
 const calc=x=>{const u=new Date(x);return new A.PrayerTimes(at,new Date(u.getUTCFullYear(),u.getUTCMonth(),u.getUTCDate()),p)};
 let t=calc(d);const off=dayOf(+t.dhuhr)-d;if(off)t=calc(d-off); // zones far from their longitude, such as Kiribati
@@ -357,9 +358,21 @@ $('bSave').onclick=async()=>{if(NAT?.Filesystem)try{const f=await NAT.Filesystem
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'imsakiya',...real})],{type:'application/json'}));a.download=`imsakiya-${dk(dayOf(Date.now()))}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);$('bMsg').textContent='جهزت النسخة للتنزيل.'};
 $('bLoad').onclick=()=>$('bFile').click();
 $('bFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o?.app!=='imsakiya')throw 0;
-const n=clean(o);n.days={...real.days,...n.days};real=n;skew=0;L=real;sel=null;save();render();$('bMsg').textContent='رجعت النسخة. الأيام المسجلة هنا بقت، وأي يوم موجود بالاثنين انأخذ من النسخة.'}catch{$('bMsg').textContent='هذا الملف مو نسخة احتياطية من الإمساكية.'}};
+const n=clean(o);n.days={...real.days,...n.days};real=n;skew=0;L=real;sel=null;save();render();$('bMsg').textContent='رجعت النسخة. الأيام المسجلة هنا بقت، وأي يوم موجود بالاثنين انأخذ من النسخة.'}catch{$('bMsg').textContent='هذا الملف مو نسخة احتياطية من التطبيق.'}};
 // Another tab saved: take its copy so this one never overwrites it.
 addEventListener('storage',e=>{if(e.key===LOG){read();if(!skew){L=real;track()}}});
+// --- Month table: any Hijri month. The Ramadan-start setting moves every month alike, so months stay 29 or 30 days; Ramadan always lists 30, until the moon is announced.
+const HM=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+let ms=null; // first day of the month on screen by the calendar alone, null for the current one
+const first=x=>x-(hijri(x).day-1)*DAY;
+const thisMonth=d=>inR(d)?R.start-s.shift*DAY:first(d-s.shift*DAY);
+function month(){const d=dayOf(now()),c=thisMonth(d),a=ms??c,h=hijri(a),ram=h.month===9,st=a+s.shift*DAY,n=ram||hijri(a+29*DAY).day===30?30:29,full={weekday:'long',day:'numeric',month:'long',year:'numeric'};
+$('mt').textContent=`${HM[h.month-1]} ${ar(h.year).replace(/٬/g,'')} هـ`;$('mNow').hidden=a===c;$('mRam').hidden=a===R.start-s.shift*DAY;
+$('mp').textContent=(ram?`إمساكية رمضان في ${city.n}. ${st>d?'المتوقع يبدأ':'بدايته بالحساب'} ${gd(st,full)}. البداية وعدد الأيام يثبتان بإعلان الهلال.`:`مواقيت الصلاة في ${city.n}، من ${gd(st,{day:'numeric',month:'long'})} إلى ${gd(st+(n-1)*DAY,{day:'numeric',month:'long',year:'numeric'})}. بداية الشهر بالحساب، وممكن تفرق يوم حسب رؤية الهلال.`)+(Math.abs(city.lat)>=48?' مدينتك بعيدة عن خط الاستواء، فالفجر والعشاء تقديريان ببعض الأشهر، والأفضل تتبع جدول مسجدك.':'');
+$('mImsak').hidden=!ram;
+$('rows').innerHTML=Array.from({length:n},(_,i)=>{const x=st+i*DAY,q=times(x);return`<tr${x===d?' class="now"':''}><th scope="row">${ar(i+1)}<small>${gd(x,{weekday:'long'})}<br>${gd(x,{day:'numeric',month:'long'})}</small></th>${Object.keys(q).filter(k=>ram||k!=='imsak').map(k=>`<td${ram&&(k==='imsak'||k==='maghrib')?' class="k"':''}>${hm(q[k])}</td>`).join('')}</tr>`}).join('')}
+const turn=n=>{const a=ms??thisMonth(dayOf(now()));ms=first(a+(n>0?31:-1)*DAY);if(ms===thisMonth(dayOf(now())))ms=null;month()};
+$('mPrev').onclick=()=>turn(-1);$('mNxt').onclick=()=>turn(1);$('mNow').onclick=()=>{ms=null;month()};$('mRam').onclick=()=>{ms=R.start-s.shift*DAY;month()};
 function render(){city=findCity();$('city').textContent=city.n;$('city').setAttribute('aria-label','المدينة: '+city.n);const t=now(),d=dayOf(t);R=findRamadan(d);cur=null;key=[d,skew].join();
 const T=times(d);
 $('date').textContent=(skew?'معاينة: ':'')+gd(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -368,9 +381,7 @@ if(lastDay!==d){if(sel===lastDay)sel=null;lastDay=d}
 const n=Math.round((R.start-d)/DAY);
 $('ram').textContent=n>0?`باقي على رمضان ${days(n)}`:`اليوم ${ar(1-n)} من رمضان`;
 $('demo').textContent=skew?'ارجع لليوم':'شوف شكلها برمضان';$('demo').hidden=!skew&&n<=0;
-$('mt').textContent=`رمضان ${ar(R.year).replace(/٬/g,'')} هـ في ${city.n}`;
-$('mp').textContent=`المتوقع يبدأ ${gd(R.start,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}. البداية وعدد الأيام يثبتان بإعلان الهلال.${Math.abs(city.lat)>=48?' مدينتك بعيدة عن خط الاستواء، فالفجر والعشاء تقديريان ببعض الأشهر، والأفضل تتبع جدول مسجدك.':''}`;
-$('rows').innerHTML=Array.from({length:30},(_,i)=>{const x=R.start+i*DAY,q=times(x);return`<tr${x===d?' class="now"':''}><th scope="row">${ar(i+1)}<small>${gd(x,{weekday:'long'})}<br>${gd(x,{day:'numeric',month:'long'})}</small></th>${Object.keys(q).map(k=>`<td${k==='imsak'||k==='maghrib'?' class="k"':''}>${hm(q[k])}</td>`).join('')}</tr>`}).join('');
+month();
 track();tick()}
 function sky(t,d){const T=times(d);let a,b,day=t>=T.fajr&&t<T.maghrib;
 if(day){a=T.fajr;b=T.maghrib}else if(t<T.fajr){a=times(d-DAY).maghrib;b=T.fajr}else{a=T.maghrib;b=times(d+DAY).fajr}
