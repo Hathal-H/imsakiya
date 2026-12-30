@@ -183,7 +183,7 @@ dialog>div{height:100%;display:flex;flex-direction:column;gap:12px;padding:calc(
 <section class="set" id="settings"><div class="w">
 <div id="alerts" hidden><h2>التنبيهات</h2><p id="aMsg" role="status" style="margin-top:6px"></p><div class="row" style="margin-top:14px"><button id="aOn"></button><button id="aExact">اسمح بالتوقيت الدقيق</button><button id="aTest">جرّب تنبيه بعد ١٠ ثواني</button></div>
 <div class="chk" id="aList" style="margin:16px 0 44px"></div></div><h2>طابقها مع مسجدك</h2><div class="grid" id="set"></div>
-<p>المواقيت محسوبة فلكياً وقد تختلف دقائق عن الجهة الرسمية في بلدك، فراجعها قبل ما تعتمد عليها. وقت الإمساك هنا احتياط قبل أذان الفجر. إعداداتك تنحفظ على هذا الجهاز فقط. بيانات المدن من <a href="https://www.geonames.org" style="color:inherit">GeoNames</a> برخصة CC BY 4.0. نص المصحف من <a href="https://tanzil.net" style="color:inherit">مشروع تنزيل</a>، والتلاوات من <a href="https://alquran.cloud" style="color:inherit">AlQuran Cloud</a> و<a href="https://mp3quran.net" style="color:inherit">MP3Quran</a> وحقوقها لأصحابها. الأذكار من كتاب حصن المسلم، والأدعية من مجموع الأذكار، للشيخ سعيد بن علي بن وهف القحطاني. نسخة ١.٤.٠.</p>
+<p>المواقيت محسوبة فلكياً وقد تختلف دقائق عن الجهة الرسمية في بلدك، فراجعها قبل ما تعتمد عليها. وقت الإمساك هنا احتياط قبل أذان الفجر. إعداداتك تنحفظ على هذا الجهاز فقط. بيانات المدن من <a href="https://www.geonames.org" style="color:inherit">GeoNames</a> برخصة CC BY 4.0. نص المصحف من <a href="https://tanzil.net" style="color:inherit">مشروع تنزيل</a>، والتلاوات من <a href="https://alquran.cloud" style="color:inherit">AlQuran Cloud</a> و<a href="https://mp3quran.net" style="color:inherit">MP3Quran</a> وحقوقها لأصحابها. الأذكار من كتاب حصن المسلم، والأدعية من مجموع الأذكار، للشيخ سعيد بن علي بن وهف القحطاني. نسخة ١.٤.١.</p>
 <h3 style="margin-top:32px">نسخة احتياطية للمتتبع والختمة</h3><p style="margin:0">سجلك موجود على هذا الجهاز وبهذا المتصفح فقط، وإذا مسحت بيانات المتصفح يروح. نزّل نسخة بين فترة وفترة.</p>
 <div class="row"><button id="bSave">نزّل نسخة</button><button id="bLoad">استرجع نسخة</button><input type="file" id="bFile" accept=".json,application/json" hidden></div><p id="bMsg" role="status" style="margin-top:10px"></p></div></section>
 <dialog id="pick" aria-labelledby="pt"><div><div class="bar"><h2 id="pt" style="font-size:24px">اختار مدينتك</h2><button id="pClose">إغلاق</button></div>
@@ -220,7 +220,7 @@ const CITIES=`بغداد|IQ|33.3152|44.3661|Asia/Baghdad
 القدس|PS|31.7784|35.2066|Asia/Jerusalem`.split('\n').map(l=>{const[n,cc,lat,lng,tz]=l.split('|');return{n,cc,lat:+lat,lng:+lng,tz}});
 // Usual method by country; anywhere else uses the Muslim World League.
 const BY={};for(const[m,l]of Object.entries({UmmAlQura:'SA BH YE',Kuwait:'KW',Dubai:'AE',Qatar:'QA',Egyptian:'EG SD LY PS',Turkey:'TR',Tehran:'IR',Karachi:'PK IN BD AF',Singapore:'SG MY ID BN',NorthAmerica:'US CA',MoonsightingCommittee:'GB IE'}))for(const c of l.split(' '))BY[c]=m;
-const METHODS=[['auto','حسب البلد (تلقائي)'],['MuslimWorldLeague','رابطة العالم الإسلامي'],['UmmAlQura','أم القرى'],['Egyptian','الهيئة المصرية'],['Karachi','جامعة كراتشي'],['Kuwait','الكويت'],['Dubai','دبي'],['Qatar','قطر'],['Jafari','الجعفري (قم)'],['Tehran','جامعة طهران'],['Turkey','تركيا'],['NorthAmerica','أمريكا الشمالية (ISNA)'],['MoonsightingCommittee','لجنة رؤية الهلال'],['Singapore','سنغافورة وماليزيا وإندونيسيا']];
+const METHODS=[['auto','حسب البلد (تلقائي)'],['MuslimWorldLeague','رابطة العالم الإسلامي'],['IraqSunni','ديوان الوقف السني (بغداد)'],['UmmAlQura','أم القرى'],['Egyptian','الهيئة المصرية'],['Karachi','جامعة كراتشي'],['Kuwait','الكويت'],['Dubai','دبي'],['Qatar','قطر'],['Jafari','الجعفري (قم)'],['Tehran','جامعة طهران'],['Turkey','تركيا'],['NorthAmerica','أمريكا الشمالية (ISNA)'],['MoonsightingCommittee','لجنة رؤية الهلال'],['Singapore','سنغافورة وماليزيا وإندونيسيا']];
 const adj=[-10,-5,-4,-3,-2,-1,0,1,2,3,4,5,10],ar=n=>Math.abs(n).toLocaleString('ar-u-nu-arab');
 const adjO=adj.map(n=>[n,n?`${n>0?'تأخير':'تقديم'} ${ar(n)} د`:'بدون تعديل']);
 const FIELDS=[['method','طريقة الحساب',METHODS],['imsak','الإمساك قبل الفجر',[0,5,10,15,20].map(n=>[n,n?ar(n)+' دقيقة':'مع أذان الفجر'])],
@@ -244,8 +244,10 @@ const FMT={},fmt=tz=>FMT[tz]??=new Intl.DateTimeFormat('en-u-nu-latn',{timeZone:
 const dayOf=t=>{const o={};for(const p of fmt(city.tz).formatToParts(t))o[p.type]=+p.value;return Date.UTC(o.year,o.month-1,o.day)};
 const findRamadan=today=>{for(let d=today-32*DAY;;d+=DAY){const h=hijri(d);if(h.month===9&&h.day===1&&d+(+s.shift+29)*DAY>=today)return{start:d+s.shift*DAY,year:h.year}}};
 const inR=d=>d>=R.start&&d<R.start+30*DAY;
-const times=d=>{const m=s.method==='auto'?BY[city.cc]||'MuslimWorldLeague':s.method,A=adhan;let p;
-if(m==='Jafari'){p=new A.CalculationParameters('Other',16,14);p.maghribAngle=4}else p=A.CalculationMethod[m]();
+// Baghdad follows the Sunni Endowment's official times (dws.gov.iq): 18/17 degrees plus fixed minutes, fitted to 94 days of 2025-2026.
+const autoMethod=()=>Math.abs(city.lat-33.3152)<.25&&Math.abs(city.lng-44.3661)<.3?'IraqSunni':BY[city.cc]||'MuslimWorldLeague';
+const times=d=>{const m=s.method==='auto'?autoMethod():s.method,A=adhan;let p;
+if(m==='Jafari'){p=new A.CalculationParameters('Other',16,14);p.maghribAngle=4}else if(m==='IraqSunni'){p=new A.CalculationParameters('Other',18,17);p.methodAdjustments={...p.methodAdjustments,sunrise:-1,dhuhr:5,asr:3,maghrib:3}}else p=A.CalculationMethod[m]();
 p.madhab=s.asr==='hanafi'?A.Madhab.Hanafi:A.Madhab.Shafi;
 p.adjustments.fajr=+s.fajrAdj;p.adjustments.maghrib=+s.magAdj;
 if(m==='UmmAlQura'&&(inR(d)||hijri(d-s.shift*DAY).month===9))p.adjustments.isha=30; // Umm al-Qura: isha is 120 min after maghrib in Ramadan
